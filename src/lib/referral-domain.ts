@@ -1,0 +1,127 @@
+export type WorkQueue =
+  | "Ready to Send"
+  | "Awaiting Booking"
+  | "Awaiting Patient Notification"
+  | "Appointment Reminders"
+  | "Follow-Up"
+  | "Waiting for New Date"
+  | "Closed";
+
+export type Referral = {
+  id: string;
+  queue: WorkQueue;
+  pendingServices: string[];
+  closureReviewStatus: "pending" | "approved" | "rejected" | null;
+};
+
+export type ReferralAction =
+  | "generate_export"
+  | "confirm_dispatch"
+  | "commit_booking"
+  | "postpone"
+  | "close"
+  | "reopen";
+
+export function applyReferralAction(
+  referral: Referral,
+  action: ReferralAction,
+  details: Record<string, unknown> = {},
+): Referral {
+  switch (action) {
+    case "generate_export":
+      return { ...referral };
+    case "confirm_dispatch":
+      return { ...referral, queue: "Awaiting Booking" };
+    case "commit_booking":
+      return { ...referral, queue: "Awaiting Patient Notification" };
+    case "postpone":
+      return {
+        ...referral,
+        queue: typeof details.newDate === "string"
+          ? "Awaiting Patient Notification"
+          : "Waiting for New Date",
+      };
+    case "close": {
+      if (
+        referral.pendingServices.length > 0 &&
+        (typeof details.reason !== "string" || details.reason.trim().length === 0)
+      ) {
+        throw new Error("A written closure reason is required");
+      }
+      return {
+        ...referral,
+        queue: "Closed",
+        closureReviewStatus: "pending",
+      };
+    }
+    case "reopen": {
+      const activeQueues: WorkQueue[] = [
+        "Ready to Send",
+        "Awaiting Booking",
+        "Awaiting Patient Notification",
+        "Appointment Reminders",
+        "Follow-Up",
+        "Waiting for New Date",
+      ];
+      if (
+        typeof details.targetQueue !== "string" ||
+        !activeQueues.includes(details.targetQueue as WorkQueue)
+      ) {
+        throw new Error("A target active queue is required");
+      }
+      if (typeof details.reason !== "string" || details.reason.trim().length === 0) {
+        throw new Error("A written reopening reason is required");
+      }
+      if (typeof details.dueDate !== "string" || details.dueDate.trim().length === 0) {
+        throw new Error("A newly relevant due date is required");
+      }
+      return {
+        ...referral,
+        queue: details.targetQueue as WorkQueue,
+        closureReviewStatus: "pending",
+      };
+    }
+  }
+}
+
+export function normalizeEgyptianPhone(phone: string): string {
+  const digits = phone.replace(/[^\d]/g, "");
+  const local = digits.startsWith("20") ? digits.slice(2) : digits;
+  return `20${local.replace(/^0/, "")}`;
+}
+
+export type SharePointReferral = {
+  name: string;
+  patientId: string;
+  gender: string;
+  age: number | "";
+  residence: string;
+  building: string;
+  apartment: string;
+  whatsapp: string;
+  phone: string;
+  diagnosis: string;
+  services: string[];
+  severity: string;
+  reportDate: string;
+  notes: string;
+};
+
+export function sharePointCsvRows(referrals: SharePointReferral[]): Array<(string | number)[]> {
+  return referrals.map((referral) => [
+    referral.name,
+    referral.patientId,
+    referral.gender,
+    referral.age,
+    referral.residence,
+    referral.building,
+    referral.apartment,
+    referral.whatsapp,
+    referral.phone,
+    referral.diagnosis,
+    referral.services.join("، "),
+    referral.severity,
+    referral.reportDate,
+    referral.notes,
+  ]);
+}

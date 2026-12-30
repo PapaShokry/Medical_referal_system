@@ -1,0 +1,105 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyReferralAction,
+  normalizeEgyptianPhone,
+  sharePointCsvRows,
+  type Referral,
+} from "./referral-domain";
+
+describe("referral lifecycle", () => {
+  it("keeps export in Ready to Send until dispatch is confirmed", () => {
+    const referral: Referral = {
+      id: "ref-1",
+      queue: "Ready to Send",
+      pendingServices: ["MRI"],
+      closureReviewStatus: null,
+    };
+    expect(applyReferralAction(referral, "generate_export").queue).toBe("Ready to Send");
+    expect(applyReferralAction(referral, "confirm_dispatch").queue).toBe("Awaiting Booking");
+  });
+
+  it("requires a reason to close a referral with pending services", () => {
+    const referral: Referral = {
+      id: "ref-1",
+      queue: "Follow-Up",
+      pendingServices: ["MRI"],
+      closureReviewStatus: null,
+    };
+    expect(() => applyReferralAction(referral, "close", {})).toThrow(
+      "A written closure reason is required",
+    );
+  });
+
+  it("preserves pending services and creates review when closure is explained", () => {
+    const referral: Referral = {
+      id: "ref-1",
+      queue: "Follow-Up",
+      pendingServices: ["MRI"],
+      closureReviewStatus: null,
+    };
+    const result = applyReferralAction(referral, "close", {
+      reason: "External treatment complete",
+    });
+    expect(result.queue).toBe("Closed");
+    expect(result.pendingServices).toEqual(["MRI"]);
+    expect(result.closureReviewStatus).toBe("pending");
+  });
+
+  it("reopens with a target queue and a newly relevant due date", () => {
+    const referral: Referral = {
+      id: "ref-1",
+      queue: "Closed",
+      pendingServices: [],
+      closureReviewStatus: "approved",
+    };
+    const result = applyReferralAction(referral, "reopen", {
+      targetQueue: "Awaiting Patient Notification",
+      reason: "Agency confirmed active coordination",
+      dueDate: "2027-02-01",
+    });
+    expect(result.queue).toBe("Awaiting Patient Notification");
+  });
+
+  it("returns postponements with a date to notification and without a date to waiting", () => {
+    const referral: Referral = {
+      id: "ref-1",
+      queue: "Appointment Reminders",
+      pendingServices: [],
+      closureReviewStatus: null,
+    };
+    expect(applyReferralAction(referral, "postpone", { newDate: "2027-01-10" }).queue).toBe(
+      "Awaiting Patient Notification",
+    );
+    expect(applyReferralAction(referral, "postpone", {}).queue).toBe("Waiting for New Date");
+  });
+});
+
+describe("outreach", () => {
+  it("normalizes Egyptian mobile numbers for wa.me", () => {
+    expect(normalizeEgyptianPhone(" 010 12-345-678 ")).toBe("201012345678");
+  });
+});
+
+describe("agency export", () => {
+  it("exports exactly the agreed 14 SharePoint columns", () => {
+    const rows = sharePointCsvRows([
+      {
+        name: "A",
+        patientId: "1",
+        gender: "Female",
+        age: 30,
+        residence: "Cairo",
+        building: "2",
+        apartment: "3",
+        whatsapp: "201000000000",
+        phone: "201111111111",
+        diagnosis: "Synthetic diagnosis",
+        services: ["MRI"],
+        severity: "Urgent",
+        reportDate: "2027-01-01",
+        notes: "Synthetic",
+      },
+    ]);
+    expect(rows[0]).toHaveLength(14);
+  });
+});
