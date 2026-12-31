@@ -377,7 +377,10 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
 /* Mobile: the greeting yields its space to the search field. */
 @media (max-width: 767px) {
   .header-greeting { display: none; }
-  .global-search { flex: 1 1 auto; min-width: 0; }
+  /* The search keeps a usable width and wraps onto its own row instead of
+     being squeezed to nothing between the controls. */
+  .top-header { flex-wrap: wrap; row-gap: 8px; }
+  .global-search { order: 3; flex: 1 1 100%; min-width: 0; }
   .global-search input { width: 100%; min-width: 0; }
   .summary-icon { flex: 0 0 auto; }
 }
