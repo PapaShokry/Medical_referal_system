@@ -253,3 +253,19 @@ describe("cleanLabel", () => {
     expect(cleanLabel("\u200fمستشفى  شبرا\tالعام ")).toBe("مستشفى شبرا العام");
   });
 });
+
+describe("outcome display labels", () => {
+  it("has an Arabic label for every English status the database can hold", async () => {
+    const { messages } = await import("./i18n/messages");
+    const known = ["Completed", "Cancelled", "Delayed", "In Progress", "No Show", "Pending"];
+    for (const status of known) {
+      const key = `outcome.${status}` as keyof typeof messages.en;
+      expect(messages.en[key], `English label for ${status}`).toBe(status);
+      const arabic = messages.ar[key];
+      expect(arabic, `Arabic label for ${status}`).toBeTruthy();
+      expect(arabic, `Arabic label for ${status} must differ from the stored value`).not.toBe(
+        status,
+      );
+    }
+  });
+});

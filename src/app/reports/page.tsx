@@ -72,6 +72,17 @@ export default async function ReportsPage() {
     return labels === key ? queue : labels;
   };
 
+  /**
+   * Service outcomes are stored as written by whoever recorded them, English
+   * and Arabic mixed. The stored value is never rewritten; only the known
+   * English statuses get a display label, and anything else shows as recorded.
+   */
+  const outcomeLabel = (outcome: string) => {
+    const key = `outcome.${outcome}`;
+    const label = t(key as never) as unknown as string;
+    return label === key ? outcome : label;
+  };
+
   const severityLabel = (severity: string) => {
     const key = `severity.${severity}`;
     const labels = t(key as never) as unknown as string;
@@ -169,7 +180,7 @@ export default async function ReportsPage() {
             {barList(t("reports.hospitals"), tallyHospitals(bookings), (key) => key)}
             {barList(t("reports.specialities"), tallySpecialities(services), (key) => key)}
             {barList(t("reports.diagnoses"), tallyDiagnoses(referrals), (key) => key)}
-            {barList(t("reports.outcomes"), outcomes.outcomes, (key) => key)}
+            {barList(t("reports.outcomes"), outcomes.outcomes, outcomeLabel)}
           </section>
 
           <section className="reports-grid">
