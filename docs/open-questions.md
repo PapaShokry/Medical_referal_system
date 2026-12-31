@@ -17,7 +17,7 @@ Until this is decided, the app assumes option 1 and there is no way to create an
 
 ## Dark theme
 
-`DESIGN.md` defines one light theme. Nothing says whether a dark theme is wanted; it is not built, and the tokens are structured so it can be added without touching components.
+**State:** built. The system preference decides (`prefers-color-scheme`), and every colour in the interface is a token, so the dark values are a second set of the same names and no component knows a colour. There is no on-screen toggle: one would be a preference the app has to store per user, which is a decision about the account, not about the theme.
 
 ## Arabic in exports
 

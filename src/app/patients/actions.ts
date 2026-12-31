@@ -1,5 +1,7 @@
 "use server";
 
+import { toStoredDate } from "@/lib/dates";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -19,7 +21,7 @@ export async function createPatientReferral(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim() || null;
   const phone = String(formData.get("phone") ?? "").trim() || null;
   const gender = String(formData.get("gender") ?? "").trim() || null;
-  const dateOfBirth = String(formData.get("dateOfBirth") ?? "").trim() || null;
+  const dateOfBirth = toStoredDate(String(formData.get("dateOfBirth") ?? ""));
   const residence = String(formData.get("residence") ?? "").trim() || null;
   const building = String(formData.get("building") ?? "").trim() || null;
   const apartment = String(formData.get("apartment") ?? "").trim() || null;

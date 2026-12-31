@@ -6,6 +6,7 @@ import { BENEFICIARY_TYPES, RESIDENCE_CENTERS, SEXES } from "@/lib/identity-doma
 import { LOCALE_COOKIE, formatNumber, resolveLocale, translator } from "@/lib/i18n";
 import { createPatientReferral } from "./actions";
 import { LivePatientSearch } from "@/components/live-patient-search";
+import { DateField } from "@/components/date-field";
 
 type PatientsPageProps = {
   searchParams: Promise<{
@@ -133,7 +134,7 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
             </label>
             <label>
               {t("patients.dob")}
-              <input name="dateOfBirth" type="date" />
+              <DateField name="dateOfBirth" placeholder={t("form.dateFormat")} />
             </label>
             <label>
               {t("patients.residence")}

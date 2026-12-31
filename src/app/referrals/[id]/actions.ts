@@ -1,5 +1,7 @@
 "use server";
 
+import { toStoredDate } from "@/lib/dates";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireApplicationUser } from "@/lib/session";
@@ -14,6 +16,7 @@ export async function applyReferralLifecycleAction(
 
   const action = String(formData.get("action") ?? "");
   const details: Record<string, string> = {};
+  const DATE_FIELDS = new Set(["appointment_date", "new_date", "due_date"]);
 
   for (const field of [
     "hospital",
@@ -24,7 +27,8 @@ export async function applyReferralLifecycleAction(
     "due_date",
   ]) {
     const value = String(formData.get(field) ?? "").trim();
-    if (value) details[field] = value;
+    if (!value) continue;
+    details[field] = DATE_FIELDS.has(field) ? (toStoredDate(value) ?? value) : value;
   }
 
   const { error } = await supabase.rpc("apply_referral_lifecycle_action", {

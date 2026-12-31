@@ -1,3 +1,4 @@
+import { DateField } from "@/components/date-field";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -155,8 +156,8 @@ export default async function ReferralPage({
               </select>
             </label>
             <label>{t("referral.hospital")}<input name="hospital" /></label>
-            <label>{t("referral.appointment")}<input name="appointment_date" type="date" /></label>
-            <label>{t("referral.postponeDate")}<input name="new_date" type="date" /></label>
+            <label>{t("referral.appointment")}<DateField name="appointment_date" placeholder={t("form.dateFormat")} /></label>
+            <label>{t("referral.postponeDate")}<DateField name="new_date" placeholder={t("form.dateFormat")} /></label>
             <label>{t("referral.reason")}<textarea name="reason" rows={3} /></label>
             <label>
               {t("referral.targetQueue")}
@@ -170,7 +171,7 @@ export default async function ReferralPage({
                 <option value="Waiting for New Date">{t("queue.Waiting for New Date")}</option>
               </select>
             </label>
-            <label>{t("referral.newDue")}<input name="due_date" type="date" /></label>
+            <label>{t("referral.newDue")}<DateField name="due_date" placeholder={t("form.dateFormat")} /></label>
             <button type="submit">{t("referral.apply")}</button>
           </form>
         </article>

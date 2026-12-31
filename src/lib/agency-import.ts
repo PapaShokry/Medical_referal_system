@@ -12,6 +12,8 @@
  * at, because putting a booking on the wrong referral is worse than importing
  * nothing.
  */
+import { parseDayFirstDate } from "./dates";
+
 
 export type ImportField =
   | "patientId"
@@ -129,19 +131,7 @@ export type ImportPlan = {
 
 /** Accepts 2027-01-07 and 07/01/2027, and refuses anything else. */
 export function parseDate(value: string | null): string | null {
-  const text = clean(value);
-  if (!text) return null;
-  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text);
-  if (iso) {
-    const [, year, month, day] = iso;
-    return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-  }
-  const dayFirst = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
-  if (dayFirst) {
-    const [, day, month, year] = dayFirst;
-    return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-  }
-  return null;
+  return parseDayFirstDate(clean(value));
 }
 
 export function parseRows(rows: readonly string[][], columns: ColumnMap): ParsedRow[] {
