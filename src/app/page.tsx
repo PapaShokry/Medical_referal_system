@@ -1,51 +1,224 @@
-const queues = [
-  ["Ready to Send", 3],
-  ["Awaiting Booking", 5],
-  ["Awaiting Patient Notification", 4],
-  ["Appointment Reminders", 8],
-  ["Follow-Up", 2],
-  ["Waiting for New Date", 6],
-  ["Closed", 12],
-] as const;
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 
-export default function Home() {
+type HomeProps = {
+  searchParams: Promise<{ query?: string }>;
+};
+
+export default async function Home({ searchParams }: HomeProps) {
+  const params = await searchParams;
   const configured =
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
+  let totals = { patients: 0, referrals: 0, pending: 0, urgent: 0, completed: 0 };
+  let recentReferrals: Array<{
+    id: string;
+    queue: string;
+    severity: string;
+    created_at: string;
+    patients: { id: string; patient_id: string; name: string | null } | null;
+  }> = [];
+
+  if (configured) {
+    const supabase = await createClient();
+    const [patients, referrals, pending, urgent, completed, recent] = await Promise.all([
+      supabase.from("patients").select("id", { count: "exact", head: true }),
+      supabase.from("referrals").select("id", { count: "exact", head: true }),
+      supabase.from("referrals").select("id", { count: "exact", head: true }).neq("queue", "Closed"),
+      supabase.from("referrals").select("id", { count: "exact", head: true }).in("severity", ["Emergency", "Urgent"]),
+      supabase.from("referrals").select("id", { count: "exact", head: true }).eq("queue", "Closed"),
+      supabase
+        .from("referrals")
+        .select("id, queue, severity, created_at, patients(id, patient_id, name)")
+        .order("updated_at", { ascending: false })
+        .limit(6),
+    ]);
+
+    totals = {
+      patients: patients.count ?? 0,
+      referrals: referrals.count ?? 0,
+      pending: pending.count ?? 0,
+      urgent: urgent.count ?? 0,
+      completed: completed.count ?? 0,
+    };
+    recentReferrals = (recent.data ?? []).map((referral) => {
+      const patientRow = Array.isArray(referral.patients)
+        ? referral.patients[0]
+        : referral.patients;
+      return {
+        id: referral.id,
+        queue: referral.queue,
+        severity: referral.severity,
+        created_at: referral.created_at,
+        patients: patientRow
+          ? {
+              id: patientRow.id,
+              patient_id: patientRow.patient_id,
+              name: patientRow.name,
+            }
+          : null,
+      };
+    });
+  }
+
+  const filteredReferrals = params.query?.trim()
+    ? recentReferrals.filter((referral) =>
+        [referral.patients?.name, referral.patients?.patient_id, referral.id]
+          .filter(Boolean)
+          .some((value) => value?.toLowerCase().includes(params.query!.trim().toLowerCase())),
+      )
+    : recentReferrals;
+
+  const cards = [
+    { label: "Total Patients", value: totals.patients, icon: "users" },
+    { label: "Total Referrals", value: totals.referrals, icon: "file" },
+    { label: "Pending Follow-ups", value: totals.pending, icon: "clock" },
+    { label: "Urgent Cases", value: totals.urgent, icon: "alert" },
+  ];
+
   return (
-    <main>
-      <header className="topbar">
+    <main className="dashboard-page">
+      <header className="page-heading">
         <div>
-          <p className="eyebrow">ERC Referral Coordination</p>
-          <h1>Work queues</h1>
+          <p className="eyebrow">Healthcare operations</p>
+          <h1>Dashboard</h1>
         </div>
-        <button type="button" lang="ar" dir="rtl">العربية</button>
+        <Link className="primary-button" href="/patients">+ New Referral</Link>
       </header>
 
       {!configured && (
         <aside className="notice" role="status">
-          Prototype mode: dashboard values and linked workspace data are synthetic.
-          Supabase is not configured yet.
+          Prototype mode: summary values are unavailable until Supabase is configured.
         </aside>
       )}
 
-      <section className="summary" aria-label="Queue summary">
-        {queues.map(([name, count]) => (
-          <article key={name} className="queue-card">
-            <span>{count}</span>
-            <h2>{name}</h2>
+      <section className="summary-grid" aria-label="Operational summary">
+        {cards.map((card) => (
+          <article className="summary-card" key={card.label}>
+            <div className={`summary-icon ${card.icon}`} aria-hidden="true">
+              {card.icon === "users" ? "U" : card.icon === "clock" ? "T" : card.icon === "alert" ? "!" : "R"}
+            </div>
+            <div>
+              <span className="summary-label">{card.label}</span>
+              <strong className="summary-value">{card.value}</strong>
+            </div>
           </article>
         ))}
       </section>
 
-      <section className="workspace">
-        <h2>Operational workbench</h2>
-        <div className="actions">
-          <a href="/patients">Patient profiles</a>
-          <a href="/agency">Agency exchange</a>
-          <a href="/outreach">Outreach</a>
-          <a href="/reviews">System Lead reviews</a>
+      <section className="dashboard-panels">
+        <article className="panel recent-panel">
+          <div className="panel-heading">
+            <h2>Recent Patient Referrals</h2>
+            <Link href="/patients">View all</Link>
+          </div>
+          <div className="recent-list">
+            {filteredReferrals.map((referral) => {
+              const patient = referral.patients;
+              const name = patient?.name || "Unnamed patient";
+              return (
+                <div className="recent-row" key={referral.id}>
+                  <span className="person-avatar">{name.charAt(0).toUpperCase()}</span>
+                  <div className="recent-identity">
+                    <Link href={`/patients?selectedPatientId=${patient?.id ?? ""}`}>{name}</Link>
+                    <span>{patient?.patient_id ?? "Patient ID unavailable"}</span>
+                  </div>
+                  <span className={`status-badge status-${referral.queue.toLowerCase().replaceAll(" ", "-")}`}>
+                    {referral.queue}
+                  </span>
+                </div>
+              );
+            })}
+            {filteredReferrals.length === 0 && (
+              <p className="empty-state">No recent referrals are available.</p>
+            )}
+          </div>
+        </article>
+
+        <article className="panel analytics-panel">
+          <div className="panel-heading">
+            <h2>Referral Statistics</h2>
+            <button type="button" className="period-button">Monthly</button>
+          </div>
+          <div className="analytics-content">
+            <div className="donut" role="img" aria-label={`${totals.referrals} total referrals`}>
+              <div>
+                <strong>{totals.referrals}</strong>
+                <span>Total</span>
+              </div>
+            </div>
+            <div className="analytics-legend">
+              <span><i className="legend-blue" />Completed <strong>{totals.completed}</strong></span>
+              <span><i className="legend-red" />Pending <strong>{totals.pending}</strong></span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section className="panel referral-table-panel">
+        <div className="panel-heading table-heading">
+          <div>
+            <h2>All Referrals</h2>
+            <p>Authorized referral coordination records</p>
+          </div>
+          <div className="table-controls">
+            <Link href="/agency" className="secondary-button">Export</Link>
+            <Link href="/patients" className="primary-button">+ New Referral</Link>
+          </div>
+        </div>
+        <form className="table-toolbar" method="get">
+          <label>
+            <span className="sr-only">Search referrals</span>
+            <input name="query" defaultValue={params.query ?? ""} placeholder="Search referral or patient..." />
+          </label>
+          <button type="submit">Search</button>
+        </form>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" aria-label="Select all referrals" /></th>
+                <th>Patient</th>
+                <th>Patient ID</th>
+                <th>Destination</th>
+                <th>Referral Date</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredReferrals.map((referral) => {
+                const patient = referral.patients;
+                const name = patient?.name || "Unnamed patient";
+                return (
+                  <tr key={referral.id}>
+                    <td><input type="checkbox" aria-label={`Select referral ${referral.id}`} /></td>
+                    <td>
+                      <div className="table-patient">
+                        <span className="person-avatar">{name.charAt(0).toUpperCase()}</span>
+                        <Link href={`/patients?selectedPatientId=${patient?.id ?? ""}`}>{name}</Link>
+                      </div>
+                    </td>
+                    <td>{patient?.patient_id ?? "-"}</td>
+                    <td>Not specified</td>
+                    <td>{new Date(referral.created_at).toLocaleDateString()}</td>
+                    <td><span className="status-badge">{referral.queue}</span></td>
+                    <td><span className={`priority priority-${referral.severity.toLowerCase()}`}>{referral.severity}</span></td>
+                    <td><Link href={`/patients?selectedPatientId=${patient?.id ?? ""}`}>Open</Link></td>
+                  </tr>
+                );
+              })}
+              {filteredReferrals.length === 0 && (
+                <tr>
+                  <td colSpan={8}>
+                    <p className="empty-state">No referral records match this view.</p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </section>
     </main>
