@@ -47,8 +47,26 @@ export async function commitAgencyImport(rows: CommitRow[]): Promise<CommitResul
         source: "agency_import",
       },
     });
-    if (error) failed.push({ line: row.line, message: error.message });
-    else committed += 1;
+    if (error) {
+      failed.push({ line: row.line, message: error.message });
+      continue;
+    }
+    // The lifecycle function records the booking and moves the referral but
+    // keeps the appointment time only inside its source payload, so the column
+    // the rest of the app reads stays empty. Fill it on the booking just made.
+    if (row.appointmentTime) {
+      const { data: latest } = await supabase
+        .from("bookings")
+        .select("id")
+        .eq("referral_id", row.referralId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (latest?.id) {
+        await supabase.from("bookings").update({ appointment_time: row.appointmentTime }).eq("id", latest.id);
+      }
+    }
+    committed += 1;
   }
 
   return { committed, failed };
