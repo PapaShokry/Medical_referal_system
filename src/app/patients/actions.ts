@@ -65,7 +65,7 @@ export async function createPatientReferral(formData: FormData) {
   );
 
   let selectedProfile = match.kind === "exact" ? match.patient : null;
-  if (selectedPatientId && (match.kind === "candidate" || match.kind === "conflict")) {
+  if (selectedPatientId && match.kind === "candidate") {
     selectedProfile =
       profiles.find((profile) => profile.id === selectedPatientId) ?? null;
   }

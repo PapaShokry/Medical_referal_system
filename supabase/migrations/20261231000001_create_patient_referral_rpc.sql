@@ -37,7 +37,8 @@ begin
   if p_existing_patient_id is not null then
     select id into v_patient_id
     from public.patients
-    where id = p_existing_patient_id;
+    where id = p_existing_patient_id
+      and patient_id = trim(p_patient_id);
 
     if v_patient_id is null then
       raise exception 'Selected patient profile not found';
