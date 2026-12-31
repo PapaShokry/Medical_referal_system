@@ -78,6 +78,12 @@ export default async function ReportsPage() {
     return labels === key ? severity : labels;
   };
 
+  const monthLabel = (month: string) =>
+    new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
+      month: "short",
+      year: "numeric",
+    }).format(new Date(`${month}-01T00:00:00Z`));
+
   const barList = (title: string, rows: Tally[], label: (key: string) => string) => {
     const max = Math.max(1, ...rows.map((row) => row.count));
     return (
@@ -127,7 +133,7 @@ export default async function ReportsPage() {
         </p>
       ) : (
         <>
-          <section className="summary-grid" aria-label={t("reports.kpiLabel")}>
+          <section className="summary-grid reports-kpi" aria-label={t("reports.kpiLabel")}>
             <article className="summary-card">
               <span className="summary-label">{t("reports.total")}</span>
               <strong className="summary-value">{formatNumber(locale, summary.total)}</strong>
@@ -174,7 +180,7 @@ export default async function ReportsPage() {
               <ul className="trend-list">
                 {trend.map((point) => (
                   <li className="trend-row" key={point.month}>
-                    <span className="tally-label">{point.month}</span>
+                    <span className="tally-label">{monthLabel(point.month)}</span>
                     <span className="tally-track">
                       <span
                         className="tally-bar"

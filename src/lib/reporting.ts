@@ -146,10 +146,25 @@ export function countMissing(patients: readonly ReportPatient[]): Tally[] {
  * parts are counted separately.
  */
 export function specialityParts(name: string): string[] {
-  return cleanLabel(name)
+  const segments = cleanLabel(name)
     .split(/\s+-\s+|\s*\|\s*|\s*\/\s*/)
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
+
+  // "Orthopedics - عظام" is one speciality written twice, not two specialities.
+  // A segment that is Arabic only belongs to the Latin segment before it; a
+  // segment with Latin in it starts a new speciality.
+  const parts: string[] = [];
+  for (const segment of segments) {
+    const arabicOnly = /[\u0600-\u06FF]/.test(segment) && !/[A-Za-z]/.test(segment);
+    const previous = parts[parts.length - 1];
+    if (arabicOnly && previous && !/[\u0600-\u06FF]/.test(previous)) {
+      parts[parts.length - 1] = `${previous} - ${segment}`;
+    } else {
+      parts.push(segment);
+    }
+  }
+  return parts;
 }
 
 export function tallySpecialities(services: readonly ReportService[], limit = 8): Tally[] {

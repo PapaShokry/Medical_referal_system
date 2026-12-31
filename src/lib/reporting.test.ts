@@ -156,7 +156,15 @@ describe("speciality tallies", () => {
       { referral_id: "b", name: "Cardiology - قلب", outcome: null, pending: true },
       { referral_id: "c", name: "Pediatrics - أطفال", outcome: null, pending: true },
     ];
-    expect(tallySpecialities(services)[0]).toEqual({ key: "Cardiology", count: 2 });
+    expect(tallySpecialities(services)[0]).toEqual({ key: "Cardiology - قلب", count: 2 });
+  });
+
+  it("treats a bilingual speciality as one speciality, not two", () => {
+    expect(specialityParts("Orthopedics - عظام")).toEqual(["Orthopedics - عظام"]);
+    expect(specialityParts("جراحة العظام - Orthopedic surgery")).toEqual([
+      "جراحة العظام",
+      "Orthopedic surgery",
+    ]);
   });
 
   it("counts a hospital only when one is recorded", () => {

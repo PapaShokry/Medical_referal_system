@@ -485,6 +485,7 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   gap: 14px;
   padding: 0 28px 28px;
 }
+.reports-kpi { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .reports-note { max-width: 1480px; margin: 0 auto 14px; padding: 0 28px; font-size: 12px; }
 .tally-list, .trend-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .tally-row, .trend-row {
@@ -494,9 +495,9 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   gap: 10px;
   font-size: 12px;
 }
-.tally-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tally-label { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .tally-track { display: block; block-size: 8px; border-radius: 4px; background: var(--surface-sunken); overflow: hidden; }
-.tally-bar { display: block; block-size: 100%; border-radius: 4px; background: var(--red-700); }
+.tally-bar { display: block; block-size: 100%; min-inline-size: 4px; border-radius: 4px; background: var(--red-700); }
 .tally-value { font-variant-numeric: tabular-nums; font-weight: 700; }
 @media (max-width: 900px) {
   .reports-grid { grid-template-columns: 1fr; padding: 0 14px 20px; }
