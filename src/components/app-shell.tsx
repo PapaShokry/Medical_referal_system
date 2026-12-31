@@ -7,6 +7,7 @@ type AppShellProps = {
   children: React.ReactNode;
   pathname: string;
   role?: "volunteer" | "system_lead";
+  displayName?: string;
 };
 
 const navItems = [
@@ -38,7 +39,12 @@ function NavIcon({ name }: { name: string }) {
   );
 }
 
-export function AppShell({ children, pathname, role = "volunteer" }: AppShellProps) {
+export function AppShell({
+  children,
+  pathname,
+  role = "volunteer",
+  displayName = "Authorized User",
+}: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [arabic, setArabic] = useState(false);
   const [currentPathname] = useState(() =>
@@ -91,9 +97,11 @@ export function AppShell({ children, pathname, role = "volunteer" }: AppShellPro
           ))}
         </nav>
         <div className="sidebar-profile">
-          <span className="avatar">AU</span>
+          <span className="avatar">
+            {displayName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
+          </span>
           <div>
-            <strong>Authorized User</strong>
+            <strong>{displayName}</strong>
             <span>{role === "system_lead" ? "System Lead" : "Operational Volunteer"}</span>
           </div>
         </div>
@@ -111,6 +119,7 @@ export function AppShell({ children, pathname, role = "volunteer" }: AppShellPro
             <input name="query" aria-label="Search patients or referrals" placeholder="Search patient or referral..." />
           </form>
           <div className="header-actions">
+            <span className="header-greeting">Welcome, {displayName}</span>
             <button type="button" className="language-button" onClick={switchLanguage}>
               {arabic ? "English" : "العربية"}
             </button>
@@ -118,7 +127,16 @@ export function AppShell({ children, pathname, role = "volunteer" }: AppShellPro
               <span className="notification-dot" />
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
             </button>
-            <span className="header-avatar">AU</span>
+            <details className="profile-menu">
+              <summary className="header-avatar" aria-label="Open profile menu">
+                {displayName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
+              </summary>
+              <div className="profile-menu-panel">
+                <strong>{displayName}</strong>
+                <span>{role === "system_lead" ? "System Lead" : "Operational Volunteer"}</span>
+                {role === "system_lead" && <Link href="/reviews">System Lead reviews</Link>}
+              </div>
+            </details>
           </div>
         </header>
         <div className="page-content">{children}</div>

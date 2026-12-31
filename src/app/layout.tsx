@@ -12,6 +12,7 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   let role: "volunteer" | "system_lead" = "volunteer";
+  let displayName = "Authorized User";
 
   const configured =
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
@@ -25,17 +26,18 @@ export default async function RootLayout({
     if (user) {
       const { data } = await supabase
         .from("application_users")
-        .select("role")
+        .select("role, display_name")
         .eq("id", user.id)
         .maybeSingle();
       if (data?.role === "system_lead") role = "system_lead";
+      if (data?.display_name) displayName = data.display_name;
     }
   }
 
   return (
     <html lang="en">
       <body>
-        <AppShell pathname="/" role={role}>
+        <AppShell pathname="/" role={role} displayName={displayName}>
           {children}
         </AppShell>
       </body>

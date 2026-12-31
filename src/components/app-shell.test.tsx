@@ -5,7 +5,7 @@ import { AppShell } from "./app-shell";
 describe("AppShell", () => {
   it("renders the primary navigation and marks the active route", () => {
     const html = renderToStaticMarkup(
-      <AppShell pathname="/patients" role="volunteer">
+      <AppShell pathname="/patients" role="volunteer" displayName="Test Volunteer">
         <p>Patient registry</p>
       </AppShell>,
     );
@@ -17,11 +17,22 @@ describe("AppShell", () => {
 
   it("keeps System Lead-only destinations out of volunteer navigation", () => {
     const html = renderToStaticMarkup(
-      <AppShell pathname="/reviews" role="volunteer">
+      <AppShell pathname="/reviews" role="volunteer" displayName="Test Volunteer">
         <p>Restricted</p>
       </AppShell>,
     );
 
     expect(html).not.toContain("System Lead reviews");
+  });
+
+  it("renders the authorized display name instead of a generic identity", () => {
+    const html = renderToStaticMarkup(
+      <AppShell pathname="/" role="volunteer" displayName="Mona Hassan">
+        <p>Dashboard</p>
+      </AppShell>,
+    );
+
+    expect(html).toContain("Mona Hassan");
+    expect(html).not.toContain("Authorized User");
   });
 });

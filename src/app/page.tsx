@@ -25,7 +25,11 @@ export default async function Home({ searchParams }: HomeProps) {
     const [patients, referrals, pending, urgent, completed, recent] = await Promise.all([
       supabase.from("patients").select("id", { count: "exact", head: true }),
       supabase.from("referrals").select("id", { count: "exact", head: true }),
-      supabase.from("referrals").select("id", { count: "exact", head: true }).neq("queue", "Closed"),
+      supabase.from("referrals").select("id", { count: "exact", head: true }).in("queue", [
+        "Awaiting Patient Notification",
+        "Appointment Reminders",
+        "Follow-Up",
+      ]),
       supabase.from("referrals").select("id", { count: "exact", head: true }).in("severity", ["Emergency", "Urgent"]),
       supabase.from("referrals").select("id", { count: "exact", head: true }).eq("queue", "Closed"),
       supabase
@@ -76,6 +80,10 @@ export default async function Home({ searchParams }: HomeProps) {
     { label: "Pending Follow-ups", value: totals.pending, icon: "clock" },
     { label: "Urgent Cases", value: totals.urgent, icon: "alert" },
   ];
+  const completedPercent =
+    totals.referrals > 0
+      ? Math.round((totals.completed / totals.referrals) * 100)
+      : 0;
 
   return (
     <main className="dashboard-page">
@@ -142,7 +150,14 @@ export default async function Home({ searchParams }: HomeProps) {
             <button type="button" className="period-button">Monthly</button>
           </div>
           <div className="analytics-content">
-            <div className="donut" role="img" aria-label={`${totals.referrals} total referrals`}>
+            <div
+              className="donut"
+              role="img"
+              aria-label={`${totals.referrals} total referrals`}
+              style={{
+                background: `conic-gradient(var(--blue) 0 ${completedPercent}%, var(--red-700) ${completedPercent}% 100%)`,
+              }}
+            >
               <div>
                 <strong>{totals.referrals}</strong>
                 <span>Total</span>
@@ -206,7 +221,7 @@ export default async function Home({ searchParams }: HomeProps) {
                     <td>{new Date(referral.created_at).toLocaleDateString()}</td>
                     <td><span className="status-badge">{referral.queue}</span></td>
                     <td><span className={`priority priority-${referral.severity.toLowerCase()}`}>{referral.severity}</span></td>
-                    <td><Link href={`/patients?selectedPatientId=${patient?.id ?? ""}`}>Open</Link></td>
+                    <td><Link href={`/referrals/${referral.id}`}>Open referral</Link></td>
                   </tr>
                 );
               })}
