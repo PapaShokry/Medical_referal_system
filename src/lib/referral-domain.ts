@@ -36,8 +36,14 @@ export function applyReferralAction(
       }
       return { ...referral, queue: "Awaiting Booking" };
     case "commit_booking":
+      if (referral.queue !== "Awaiting Booking") {
+        throw new Error("A booking can only be committed from Awaiting Booking");
+      }
       return { ...referral, queue: "Awaiting Patient Notification" };
     case "postpone":
+      if (referral.queue !== "Appointment Reminders" && referral.queue !== "Awaiting Patient Notification") {
+        throw new Error("Postponement must originate from an active appointment queue");
+      }
       return {
         ...referral,
         queue: typeof details.newDate === "string"
@@ -58,6 +64,9 @@ export function applyReferralAction(
       };
     }
     case "reopen": {
+      if (referral.queue !== "Closed") {
+        throw new Error("Only Closed referrals may be reopened");
+      }
       const activeQueues: WorkQueue[] = [
         "Ready to Send",
         "Awaiting Booking",

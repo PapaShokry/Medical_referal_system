@@ -85,6 +85,26 @@ describe("referral lifecycle", () => {
     );
     expect(applyReferralAction(referral, "postpone", {}).queue).toBe("Waiting for New Date");
   });
+
+  it("rejects lifecycle actions outside their source queue", () => {
+    expect(() => applyReferralAction({
+      id: "ref-1",
+      queue: "Follow-Up",
+      pendingServices: [],
+      closureReviewStatus: null,
+    }, "commit_booking", {
+      hospital: "Synthetic Hospital",
+    })).toThrow("A booking can only be committed from Awaiting Booking");
+
+    expect(() => applyReferralAction({
+      id: "ref-1",
+      queue: "Closed",
+      pendingServices: [],
+      closureReviewStatus: null,
+    }, "postpone", { newDate: "2027-01-10" })).toThrow(
+      "Postponement must originate from an active appointment queue",
+    );
+  });
 });
 
 describe("outreach", () => {
