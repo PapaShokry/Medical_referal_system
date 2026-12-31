@@ -59,6 +59,12 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
     .select("id, kind, status, reason, payload, referral_id, created_at")
     .eq("status", "pending")
     .order("created_at", { ascending: true });
+  const { data: decisionHistory } = await supabase
+    .from("review_requests")
+    .select("id, kind, status, reason, payload, referral_id, reviewed_at")
+    .neq("status", "pending")
+    .order("reviewed_at", { ascending: false })
+    .limit(20);
 
   return (
     <main>
@@ -82,6 +88,12 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
               <strong>{review.kind}</strong>
               <span>Referral {review.referral_id}</span>
               <span>{review.reason}</span>
+              {review.payload?.target_queue && (
+                <span>Target queue: {String(review.payload.target_queue)}</span>
+              )}
+              {review.payload?.due_date && (
+                <span>New due date: {String(review.payload.due_date)}</span>
+              )}
               <form action={decideReferralReview.bind(null, review.id)} className="intake-form">
                 <label>
                   Decision
@@ -96,6 +108,22 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
             </article>
           ))}
           {(reviews ?? []).length === 0 && <p className="muted">No pending review requests.</p>}
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>Recent decisions</h2>
+        <div className="patient-list">
+          {(decisionHistory ?? []).map((review) => (
+            <article className="patient-row" key={review.id}>
+              <strong>{review.kind}: {review.status}</strong>
+              <span>Referral {review.referral_id}</span>
+              {review.reviewed_at && (
+                <span>{new Date(review.reviewed_at).toLocaleString()}</span>
+              )}
+            </article>
+          ))}
+          {(decisionHistory ?? []).length === 0 && <p className="muted">No review decisions recorded.</p>}
         </div>
       </section>
     </main>

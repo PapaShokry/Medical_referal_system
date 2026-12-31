@@ -67,8 +67,22 @@ export default async function ReferralPage({
     outcome: string | null;
     pending: boolean;
   }>;
+  const cairoDate = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date()).replaceAll("/", "-");
+  const latestRevision = bookings.reduce(
+    (latest, booking) => Math.max(latest, booking.revision),
+    0,
+  );
   const earliestPendingBooking = [...bookings]
-    .filter((booking) => booking.appointment_date >= new Date().toISOString().slice(0, 10))
+    .filter(
+      (booking) =>
+        booking.revision === latestRevision &&
+        booking.appointment_date >= cairoDate,
+    )
     .sort((left, right) => left.appointment_date.localeCompare(right.appointment_date))[0];
 
   return (

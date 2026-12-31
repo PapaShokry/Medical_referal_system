@@ -238,7 +238,8 @@ begin
   select kind, status, referral_id, payload
   into v_kind, v_status, v_referral_id, v_payload
   from public.review_requests
-  where id = p_review_id;
+  where id = p_review_id
+  for update;
 
   if v_status is null then
     raise exception 'Review request not found';
@@ -252,7 +253,12 @@ begin
       reviewed_by = (select auth.uid()),
       reviewed_at = now(),
       reason = coalesce(nullif(trim(coalesce(p_reason, '')), ''), reason)
-  where id = p_review_id;
+  where id = p_review_id
+    and status = 'pending';
+
+  if not found then
+    raise exception 'Review request has already been decided';
+  end;
 
   if p_decision = 'approved' and v_kind = 'closure' then
     update public.referrals
