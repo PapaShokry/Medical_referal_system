@@ -53,7 +53,7 @@ describe("referral lifecycle", () => {
     const result = applyReferralAction(referral, "close", {
       reason: "External treatment complete",
     });
-    expect(result.queue).toBe("Closed");
+    expect(result.queue).toBe("Follow-Up");
     expect(result.pendingServices).toEqual(["MRI"]);
     expect(result.closureReviewStatus).toBe("pending");
   });
@@ -70,7 +70,7 @@ describe("referral lifecycle", () => {
       reason: "Agency confirmed active coordination",
       dueDate: "2027-02-01",
     });
-    expect(result.queue).toBe("Awaiting Patient Notification");
+    expect(result.queue).toBe("Closed");
   });
 
   it("returns postponements with a date to notification and without a date to waiting", () => {

@@ -188,6 +188,12 @@ export default async function ReferralPage({
                 <strong>{event.action}</strong>
                 <span>{new Date(event.created_at).toLocaleString()}</span>
                 {event.reason && <span>{event.reason}</span>}
+                {event.previous_value != null && (
+                  <span>Before: {JSON.stringify(event.previous_value)}</span>
+                )}
+                {event.new_value != null && (
+                  <span>After: {JSON.stringify(event.new_value)}</span>
+                )}
               </div>
             ))}
           </div>

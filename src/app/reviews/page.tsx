@@ -61,7 +61,7 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
     .order("created_at", { ascending: true });
   const { data: decisionHistory } = await supabase
     .from("review_requests")
-    .select("id, kind, status, reason, payload, referral_id, reviewed_at")
+    .select("id, kind, status, reason, payload, referral_id, reviewed_by, reviewed_at")
     .neq("status", "pending")
     .order("reviewed_at", { ascending: false })
     .limit(20);
@@ -121,6 +121,7 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
               {review.reviewed_at && (
                 <span>{new Date(review.reviewed_at).toLocaleString()}</span>
               )}
+              {review.reviewed_by && <span>Reviewed by: {review.reviewed_by}</span>}
             </article>
           ))}
           {(decisionHistory ?? []).length === 0 && <p className="muted">No review decisions recorded.</p>}

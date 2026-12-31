@@ -227,6 +227,8 @@ declare
   v_payload jsonb;
   v_target_queue text;
   v_due_date date;
+  v_previous_queue text;
+  v_previous_due date;
 begin
   if not public.is_system_lead() then
     raise exception 'System Lead review authorization required';
@@ -247,6 +249,12 @@ begin
   if v_status <> 'pending' then
     raise exception 'Review request has already been decided';
   end;
+
+  select queue, due_at
+  into v_previous_queue, v_previous_due
+  from public.referrals
+  where id = v_referral_id
+  for update;
 
   update public.review_requests
   set status = p_decision,
@@ -282,6 +290,32 @@ begin
         due_at = v_due_date,
         updated_at = now()
     where id = v_referral_id;
+  end;
+
+  if p_decision = 'approved' and v_kind in ('closure', 'reopening') then
+    insert into public.audit_events (
+      actor_id,
+      entity_type,
+      entity_id,
+      action,
+      previous_value,
+      new_value,
+      reason
+    )
+    values (
+      (select auth.uid()),
+      'referral',
+      v_referral_id::text,
+      v_kind || '_review_approved',
+      jsonb_build_object('queue', v_previous_queue, 'due_at', v_previous_due),
+      jsonb_build_object(
+        'queue',
+        (select queue from public.referrals where id = v_referral_id),
+        'due_at',
+        (select due_at from public.referrals where id = v_referral_id)
+      ),
+      p_reason
+    );
   end;
 
   insert into public.audit_events (

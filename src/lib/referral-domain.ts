@@ -59,7 +59,7 @@ export function applyReferralAction(
       }
       return {
         ...referral,
-        queue: "Closed",
+        queue: referral.queue,
         closureReviewStatus: "pending",
       };
     }
@@ -89,7 +89,7 @@ export function applyReferralAction(
       }
       return {
         ...referral,
-        queue: details.targetQueue as WorkQueue,
+        queue: "Closed",
         closureReviewStatus: "pending",
       };
     }
