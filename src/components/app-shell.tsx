@@ -70,6 +70,7 @@ export function AppShell({
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main">Skip to content</a>
       <button
         type="button"
         className="drawer-backdrop"
@@ -142,7 +143,9 @@ export function AppShell({
             </details>
           </div>
         </header>
-        <div className="page-content">{children}</div>
+        <main id="main" className="page-content">
+          {children}
+        </main>
       </section>
     </div>
   );

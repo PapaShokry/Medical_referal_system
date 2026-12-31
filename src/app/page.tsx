@@ -154,7 +154,7 @@ export default async function Home({ searchParams }: HomeProps) {
           <p className="eyebrow">Healthcare operations</p>
           <h1>Dashboard</h1>
         </div>
-        <Link className="primary-button" href="/patients">+ New Referral</Link>
+        <Link className="primary-button" href="/patients"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> New Referral</Link>
       </header>
 
       {!configured && (
@@ -247,7 +247,7 @@ export default async function Home({ searchParams }: HomeProps) {
           </div>
           <div className="table-controls">
             <Link href="/agency" className="secondary-button">Export</Link>
-            <Link href="/patients" className="primary-button">+ New Referral</Link>
+            <Link href="/patients" className="primary-button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> New Referral</Link>
           </div>
         </div>
         <form className="table-toolbar" method="get">
