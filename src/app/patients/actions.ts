@@ -78,47 +78,6 @@ export async function createPatientReferral(formData: FormData) {
     redirect("/patients?error=Possible patient matches require manual selection");
   }
 
-  let patient = selectedProfile ? { id: selectedProfile.id } : null;
-
-  if (!patient) {
-    const { data: createdPatient, error: patientError } = await supabase
-      .from("patients")
-      .insert({
-        patient_id: patientId,
-        name,
-        phone,
-        gender,
-        date_of_birth: dateOfBirth,
-        residence,
-        building,
-        apartment,
-      })
-      .select("id")
-      .single();
-
-    if (patientError || !createdPatient) {
-      redirect(
-        `/patients?error=${encodeURIComponent(patientError?.message ?? "Patient creation failed")}`,
-      );
-    }
-
-    patient = createdPatient;
-
-    const { error: auditError } = await supabase.from("audit_events").insert({
-      actor_id: user.id,
-      entity_type: "patient",
-      entity_id: createdPatient.id,
-      action: "patient_created",
-      previous_value: null,
-      new_value: { patient_id: patientId, name, phone },
-    });
-    if (auditError) {
-      redirect(
-        `/patients?error=${encodeURIComponent(`Audit record failed: ${auditError.message}`)}`,
-      );
-    }
-  }
-
   const intakeSnapshot = createIntakeSnapshot({
     patientId,
     name,
@@ -132,55 +91,30 @@ export async function createPatientReferral(formData: FormData) {
     apartment,
   });
 
-  const { data: referral, error: referralError } = await supabase
-    .from("referrals")
-    .insert({
-      patient_id: patient.id,
-      queue: "Ready to Send",
-      severity,
-      intake_snapshot: intakeSnapshot,
-    })
-    .select("id")
-    .single();
+  const { data: referralId, error: rpcError } = await supabase.rpc(
+    "create_patient_referral",
+    {
+      p_existing_patient_id: selectedProfile?.id ?? null,
+      p_patient_id: patientId,
+      p_name: name,
+      p_phone: phone,
+      p_gender: gender,
+      p_date_of_birth: dateOfBirth,
+      p_residence: residence,
+      p_building: building,
+      p_apartment: apartment,
+      p_severity: severity,
+      p_intake_snapshot: intakeSnapshot,
+      p_requested_services: requestedServices,
+    },
+  );
 
-  if (referralError || !referral) {
+  if (rpcError || !referralId) {
     redirect(
-      `/patients?error=${encodeURIComponent(referralError?.message ?? "Referral creation failed")}`,
-    );
-  }
-
-  if (requestedServices.length > 0) {
-    const { error: servicesError } = await supabase
-      .from("requested_services")
-      .insert(
-        requestedServices.map((service) => ({
-          referral_id: referral.id,
-          name: service,
-          pending: true,
-        })),
-      );
-
-    if (servicesError) {
-      redirect(
-        `/patients?error=${encodeURIComponent(servicesError.message)}`,
-      );
-    }
-  }
-
-  const { error: referralAuditError } = await supabase.from("audit_events").insert({
-    actor_id: user.id,
-    entity_type: "referral",
-    entity_id: referral.id,
-    action: "referral_created",
-    previous_value: null,
-    new_value: { patient_id: patient.id, severity, intake_snapshot: intakeSnapshot },
-  });
-  if (referralAuditError) {
-    redirect(
-      `/patients?error=${encodeURIComponent(`Audit record failed: ${referralAuditError.message}`)}`,
+      `/patients?error=${encodeURIComponent(rpcError?.message ?? "Referral creation failed")}`,
     );
   }
 
   revalidatePath("/patients");
-  redirect(`/patients?created=${encodeURIComponent(referral.id)}`);
+  redirect(`/patients?created=${encodeURIComponent(String(referralId))}`);
 }

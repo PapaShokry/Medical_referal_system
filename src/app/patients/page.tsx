@@ -7,6 +7,14 @@ type PatientsPageProps = {
     query?: string;
     error?: string;
     created?: string;
+    selectedPatientId?: string;
+    patientId?: string;
+    name?: string;
+    phone?: string;
+    gender?: string;
+    residence?: string;
+    building?: string;
+    apartment?: string;
   }>;
 };
 
@@ -76,21 +84,26 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
         <article className="panel">
           <h2>Create patient and referral</h2>
           <form action={createPatientReferral} className="intake-form">
+            <input
+              type="hidden"
+              name="selectedPatientId"
+              value={params.selectedPatientId ?? ""}
+            />
             <label>
               Patient ID *
-              <input name="patientId" required maxLength={100} />
+              <input name="patientId" required maxLength={100} defaultValue={params.patientId ?? ""} />
             </label>
             <label>
               Name
-              <input name="name" maxLength={200} />
+              <input name="name" maxLength={200} defaultValue={params.name ?? ""} />
             </label>
             <label>
               Phone
-              <input name="phone" maxLength={50} />
+              <input name="phone" maxLength={50} defaultValue={params.phone ?? ""} />
             </label>
             <label>
               Gender
-              <input name="gender" maxLength={50} />
+              <input name="gender" maxLength={50} defaultValue={params.gender ?? ""} />
             </label>
             <label>
               Date of birth
@@ -98,15 +111,15 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
             </label>
             <label>
               Residence
-              <input name="residence" maxLength={200} />
+              <input name="residence" maxLength={200} defaultValue={params.residence ?? ""} />
             </label>
             <label>
               Building
-              <input name="building" maxLength={100} />
+              <input name="building" maxLength={100} defaultValue={params.building ?? ""} />
             </label>
             <label>
               Apartment
-              <input name="apartment" maxLength={100} />
+              <input name="apartment" maxLength={100} defaultValue={params.apartment ?? ""} />
             </label>
             <label>
               Severity
@@ -149,13 +162,12 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
                     {patient.referrals.length} referral
                     {patient.referrals.length === 1 ? "" : "s"}
                   </span>
-                  <form action={createPatientReferral}>
+                  <form method="get">
                     <input type="hidden" name="selectedPatientId" value={patient.id} />
                     <input type="hidden" name="patientId" value={patient.patient_id} />
                     <input type="hidden" name="name" value={patient.name ?? ""} />
                     <input type="hidden" name="phone" value={patient.phone ?? ""} />
-                    <input type="hidden" name="severity" value="Routine" />
-                    <button type="submit">Use this profile</button>
+                    <button type="submit">Prefill intake</button>
                   </form>
                 </article>
               ))}
