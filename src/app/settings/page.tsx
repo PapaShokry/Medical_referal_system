@@ -1,15 +1,9 @@
-import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
 
 export default function SettingsPage() {
   return (
     <main>
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">Healthcare operations</p>
-          <h1>Settings</h1>
-        </div>
-        <Link className="topbar-link" href="/">Dashboard</Link>
-      </header>
+      <PageHeader eyebrow="Healthcare operations" title="Settings" />
       <section className="intake-grid">
         <article className="panel">
           <h2>Display preferences</h2>

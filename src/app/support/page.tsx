@@ -1,15 +1,9 @@
-import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
 
 export default function SupportPage() {
   return (
     <main>
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">Healthcare operations</p>
-          <h1>Help &amp; Support</h1>
-        </div>
-        <Link className="topbar-link" href="/">Dashboard</Link>
-      </header>
+      <PageHeader eyebrow="Healthcare operations" title="Help & Support" />
       <section className="intake-grid">
         <article className="panel">
           <h2>Operational support</h2>
