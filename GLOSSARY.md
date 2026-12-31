@@ -1,31 +1,49 @@
-# Medical Referral System Glossary
+# Medical Referral System
 
-## Patient
-A person whose demographic and contact information is managed for referral coordination. A patient may have multiple active and historical referrals.
+The shared language of the referral coordination domain: who is being helped, what is being coordinated, and who may act. Use these terms exactly, in code, specs, commits and conversation.
 
-## Patient Profile
-The current verified record for a patient. It has a stable internal identifier and is used for current coordination and outreach.
+## People and identity
 
-## Referral
-A distinct coordination episode for a patient, based on a medical report or an external agency booking. A referral retains its own history even when the patient's current profile changes.
+**Patient**:
+A person whose demographic and contact information is managed for **referral** coordination. A **Patient** may have multiple active and historical **Referrals**.
+_Avoid_: case, beneficiary, client
 
-## Requested Service
-A diagnostic, therapeutic, or other service recorded from the source medical report and tracked separately through referral follow-up. The system records the service; it does not diagnose or prescribe.
+**Patient Profile**:
+The current verified record for a **Patient**, with a stable internal identifier, used for current coordination and outreach.
+_Avoid_: patient record, master record, file
 
-## Booking
-An appointment or service arrangement supplied by an external hospital or agency. A referral may have multiple bookings; each booking retains its own history.
+**Resident Registry**:
+The existing resident-contact spreadsheet used as a read-only reference. A volunteer compares results and explicitly selects fields to apply to the system's **Patient Profile**.
+_Avoid_: registry, master list, source of truth
 
-## Work Queue
-An operational stage that groups referrals waiting for a particular coordination action.
+## Referral coordination
 
-## Intake Snapshot
-The patient and referral information captured when a referral is created. It preserves the context of that referral even if the current Patient Profile later changes.
+**Referral**:
+A distinct coordination episode for a **Patient**, based on a medical report or an external agency booking. A **Referral** keeps its own history even when the **Patient Profile** changes.
+_Avoid_: case, ticket, order
 
-## Resident Registry
-The existing resident-contact spreadsheet used as a read-only reference. A volunteer compares results and explicitly selects fields to apply to the system's Patient Profile.
+**Intake Snapshot**:
+The **Patient** and **Referral** information captured when a **Referral** is created. It preserves the context of that **Referral** even if the **Patient Profile** changes later.
+_Avoid_: snapshot, copy, history
 
-## Contact Attempt
-A recorded, volunteer-initiated effort to notify, remind, or follow up with a patient or caregiver. A phone call and WhatsApp attempt on the same Cairo calendar day count as one daily attempt.
+**Requested Service**:
+A diagnostic, therapeutic or other service recorded from the source medical report and tracked separately through **Referral** follow-up. The system records the service; it does not diagnose or prescribe.
+_Avoid_: procedure, item, order line
 
-## System Lead
-An authorized system user responsible for account provisioning, required review of referral closure and reopening, and approved recovery and deletion actions.
+**Booking**:
+An appointment or service arrangement supplied by an external hospital or agency. A **Referral** may have multiple **Bookings**, and each **Booking** keeps its own history.
+_Avoid_: slot, appointment (when the arrangement is meant, not its date)
+
+**Work Queue**:
+An operational stage that groups **Referrals** waiting for a particular coordination action.
+_Avoid_: stage, status, bucket, lane
+
+**Contact Attempt**:
+A recorded, volunteer-initiated effort to notify, remind or follow up with a **Patient** or caregiver. A phone call and a WhatsApp attempt on the same Cairo calendar day count as one daily **Contact Attempt**.
+_Avoid_: call, touchpoint, follow-up
+
+## Access
+
+**System Lead**:
+An authorized system user responsible for account provisioning, required review of **Referral** closure and reopening, and approved recovery and deletion actions.
+_Avoid_: admin, administrator, superuser
