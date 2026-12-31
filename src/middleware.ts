@@ -23,6 +23,17 @@ export function middleware(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
+/**
+ * Everything under public/ is served without a session. The sign-in page is the
+ * first thing a signed-out visitor sees, and it declares the icon set and the
+ * manifest, so those paths must not be redirected to /login: a browser asking
+ * for the icon would receive the login page as HTML instead of an image.
+ *
+ * tests/middleware.test.ts checks every file in public/ against this matcher,
+ * so a new public asset that is not excluded here fails the suite.
+ */
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|brand|favicon.ico).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|brand|icons|favicon.ico|manifest.webmanifest|robots.txt|sitemap.xml).*)",
+  ],
 };
