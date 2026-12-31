@@ -12,6 +12,7 @@ type AppShellProps = {
   role?: "volunteer" | "system_lead";
   displayName?: string;
   locale?: Locale;
+  signOutAction?: () => Promise<void>;
 };
 
 const navItems = [
@@ -49,6 +50,7 @@ export function AppShell({
   role = "volunteer",
   displayName,
   locale = "ar",
+  signOutAction,
 }: AppShellProps) {
   const t = translator(locale);
   const router = useRouter();
@@ -151,6 +153,11 @@ export function AppShell({
                 <strong>{resolvedName}</strong>
                 <span>{role === "system_lead" ? t("shell.role.systemLead") : t("shell.role.volunteer")}</span>
                 {role === "system_lead" && <Link href="/reviews">{t("nav.reviews")}</Link>}
+                {signOutAction && (
+                  <form action={signOutAction}>
+                    <button type="submit" className="profile-signout">{t("login.signOut")}</button>
+                  </form>
+                )}
               </div>
             </details>
           </div>
