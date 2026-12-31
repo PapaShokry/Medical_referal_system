@@ -586,6 +586,7 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
 
 /* Outreach: the call list. One card per patient, the reason on the card so a
    volunteer reads why the person is on the list without opening anything. */
+.outreach-summary { max-width: 1424px; margin: 0 28px 14px; }
 .outreach-list { display: grid; gap: 14px; max-width: 1424px; margin: 0 28px 28px; }
 .outreach-card { padding: 16px 18px; }
 .outreach-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

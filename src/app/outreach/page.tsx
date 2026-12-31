@@ -145,7 +145,7 @@ export default async function OutreachPage({ searchParams }: OutreachPageProps) 
         <aside className="success" role="status">{t("outreach.logged")}</aside>
       )}
 
-      <section className="panel">
+      <section className="panel outreach-summary">
         <div className="panel-heading">
           <div>
             <h2>{t("outreach.callList")}</h2>
