@@ -17,6 +17,18 @@ export async function applyReferralLifecycleAction(
     redirect(`/referrals/${referralId}?error=Sign-in required`);
   }
 
+  const { data: appUser } = await supabase
+    .from("application_users")
+    .select("role, active")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (appUser?.role !== "volunteer" && appUser?.role !== "system_lead") {
+    redirect(`/referrals/${referralId}?error=Active application role required`);
+  }
+  if (!appUser?.active) {
+    redirect(`/referrals/${referralId}?error=Active application role required`);
+  }
+
   const action = String(formData.get("action") ?? "");
   const details: Record<string, string> = {};
 
