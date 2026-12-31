@@ -44,6 +44,14 @@ export default async function ReferralPage({
 
   if (!referral) notFound();
 
+  const { data: auditEvents } = await supabase
+    .from("audit_events")
+    .select("id, actor_id, action, previous_value, new_value, reason, created_at")
+    .eq("entity_type", "referral")
+    .eq("entity_id", id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
   const patientRow = Array.isArray(referral.patients)
     ? referral.patients[0]
     : referral.patients;
@@ -59,6 +67,9 @@ export default async function ReferralPage({
     outcome: string | null;
     pending: boolean;
   }>;
+  const earliestPendingBooking = [...bookings]
+    .filter((booking) => booking.appointment_date >= new Date().toISOString().slice(0, 10))
+    .sort((left, right) => left.appointment_date.localeCompare(right.appointment_date))[0];
 
   return (
     <main className="dashboard-page">
@@ -133,6 +144,9 @@ export default async function ReferralPage({
                 <div className="patient-row" key={booking.id}>
                   <strong>{booking.hospital}</strong>
                   <span>{booking.appointment_date} (revision {booking.revision})</span>
+                  {earliestPendingBooking?.id === booking.id && (
+                    <span className="status-ready">Earliest pending booking</span>
+                  )}
                 </div>
               ))}
             </div>
@@ -149,6 +163,21 @@ export default async function ReferralPage({
             </div>
           ) : <p className="muted">No requested services recorded.</p>}
         </article>
+      </section>
+
+      <section className="panel" style={{ margin: "0 28px 48px", padding: "18px" }}>
+        <div className="panel-heading"><h2>Referral audit history</h2></div>
+        {(auditEvents ?? []).length ? (
+          <div className="patient-list">
+            {(auditEvents ?? []).map((event) => (
+              <div className="patient-row" key={event.id}>
+                <strong>{event.action}</strong>
+                <span>{new Date(event.created_at).toLocaleString()}</span>
+                {event.reason && <span>{event.reason}</span>}
+              </div>
+            ))}
+          </div>
+        ) : <p className="muted">No audit events recorded.</p>}
       </section>
     </main>
   );

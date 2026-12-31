@@ -144,7 +144,7 @@ begin
     v_target_queue := nullif(trim(coalesce(p_details->>'target_queue', '')), '');
     v_reason := nullif(trim(coalesce(p_details->>'reason', '')), '');
     v_due_date := nullif(p_details->>'due_date', '')::date;
-    if v_target_queue not in (
+    if v_target_queue is null or v_target_queue not in (
       'Ready to Send',
       'Awaiting Booking',
       'Awaiting Patient Notification',
@@ -209,3 +209,100 @@ end;
 $$;
 
 grant execute on function public.apply_referral_lifecycle_action(uuid, text, jsonb) to authenticated;
+
+create or replace function public.decide_referral_review(
+  p_review_id uuid,
+  p_decision text,
+  p_reason text default null
+)
+returns text
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_kind text;
+  v_status text;
+  v_referral_id uuid;
+  v_payload jsonb;
+  v_target_queue text;
+  v_due_date date;
+begin
+  if not public.is_system_lead() then
+    raise exception 'System Lead review authorization required';
+  end;
+  if p_decision not in ('approved', 'rejected') then
+    raise exception 'A valid review decision is required';
+  end;
+
+  select kind, status, referral_id, payload
+  into v_kind, v_status, v_referral_id, v_payload
+  from public.review_requests
+  where id = p_review_id;
+
+  if v_status is null then
+    raise exception 'Review request not found';
+  end;
+  if v_status <> 'pending' then
+    raise exception 'Review request has already been decided';
+  end;
+
+  update public.review_requests
+  set status = p_decision,
+      reviewed_by = (select auth.uid()),
+      reviewed_at = now(),
+      reason = coalesce(nullif(trim(coalesce(p_reason, '')), ''), reason)
+  where id = p_review_id;
+
+  if p_decision = 'approved' and v_kind = 'closure' then
+    update public.referrals
+    set queue = 'Closed', updated_at = now()
+    where id = v_referral_id;
+  elsif p_decision = 'approved' and v_kind = 'reopening' then
+    v_target_queue := nullif(trim(coalesce(v_payload->>'target_queue', '')), '');
+    v_due_date := nullif(v_payload->>'due_date', '')::date;
+    if v_target_queue not in (
+      'Ready to Send',
+      'Awaiting Booking',
+      'Awaiting Patient Notification',
+      'Appointment Reminders',
+      'Follow-Up',
+      'Waiting for New Date'
+    ) or v_due_date is null then
+      raise exception 'Approved reopening payload is incomplete';
+    end;
+    update public.referrals
+    set queue = v_target_queue,
+        due_at = v_due_date,
+        updated_at = now()
+    where id = v_referral_id;
+  end;
+
+  insert into public.audit_events (
+    actor_id,
+    entity_type,
+    entity_id,
+    action,
+    previous_value,
+    new_value,
+    reason
+  )
+  values (
+    (select auth.uid()),
+    'review_request',
+    p_review_id::text,
+    'review_' || p_decision,
+    jsonb_build_object('status', v_status),
+    jsonb_build_object(
+      'status', p_decision,
+      'kind', v_kind,
+      'referral_id', v_referral_id
+    ),
+    p_reason
+  );
+
+  return p_decision;
+end;
+$$;
+
+grant execute on function public.decide_referral_review(uuid, text, text) to authenticated;

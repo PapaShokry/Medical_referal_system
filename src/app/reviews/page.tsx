@@ -1,21 +1,65 @@
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { decideReferralReview } from "./actions";
 
-const reviews = [
-  {
-    kind: "Closure",
-    patient: "Synthetic Patient A",
-    patientId: "DEMO-1001",
-    reason: "Pending service moved to external follow-up",
-  },
-  {
-    kind: "Identity correction",
-    patient: "Synthetic Patient B",
-    patientId: "DEMO-1002",
-    reason: "Accommodations corrected from verified intake record",
-  },
-] as const;
+type ReviewsPageProps = {
+  searchParams: Promise<{ error?: string; updated?: string }>;
+};
 
-export default function ReviewsPage() {
+export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
+  const search = await searchParams;
+  const configured =
+    Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+
+  if (!configured) {
+    return (
+      <main>
+        <header className="topbar">
+          <div>
+            <p className="eyebrow">ERC Referral Coordination</p>
+            <h1>System Lead reviews</h1>
+          </div>
+          <Link className="topbar-link" href="/">Work queues</Link>
+        </header>
+        <aside className="notice" role="status">Configure Supabase to open review requests.</aside>
+      </main>
+    );
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return (
+      <main>
+        <header className="topbar"><h1>System Lead reviews</h1></header>
+        <aside className="notice" role="alert">Sign-in required.</aside>
+      </main>
+    );
+  }
+
+  const { data: appUser } = await supabase
+    .from("application_users")
+    .select("role, active")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (appUser?.role !== "system_lead" || !appUser.active) {
+    return (
+      <main>
+        <header className="topbar"><h1>System Lead reviews</h1></header>
+        <aside className="notice" role="alert">System Lead authorization required.</aside>
+      </main>
+    );
+  }
+
+  const { data: reviews, error } = await supabase
+    .from("review_requests")
+    .select("id, kind, status, reason, payload, referral_id, created_at")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
+
   return (
     <main>
       <header className="topbar">
@@ -26,25 +70,32 @@ export default function ReviewsPage() {
         <Link className="topbar-link" href="/">Work queues</Link>
       </header>
 
-      <aside className="notice" role="status">
-        Prototype review queue. Approval actions require authenticated Supabase
-        roles and database review procedures.
-      </aside>
+      {error && <aside className="notice" role="alert">{error.message}</aside>}
+      {search.error && <aside className="notice" role="alert">{search.error}</aside>}
+      {search.updated && <aside className="success" role="status">Review decision saved.</aside>}
 
       <section className="panel">
         <h2>Pending decisions</h2>
         <div className="patient-list">
-          {reviews.map((review) => (
-            <article className="patient-row" key={`${review.kind}-${review.patientId}`}>
+          {(reviews ?? []).map((review) => (
+            <article className="patient-row" key={review.id}>
               <strong>{review.kind}</strong>
-              <span>{review.patient} ({review.patientId})</span>
+              <span>Referral {review.referral_id}</span>
               <span>{review.reason}</span>
-              <div className="actions">
-                <button type="button" disabled>Approve</button>
-                <button type="button" disabled>Reject</button>
-              </div>
+              <form action={decideReferralReview.bind(null, review.id)} className="intake-form">
+                <label>
+                  Decision
+                  <select name="decision" defaultValue="approved">
+                    <option value="approved">Approve</option>
+                    <option value="rejected">Reject</option>
+                  </select>
+                </label>
+                <label>Decision reason<textarea name="reason" rows={2} /></label>
+                <button type="submit">Save decision</button>
+              </form>
             </article>
           ))}
+          {(reviews ?? []).length === 0 && <p className="muted">No pending review requests.</p>}
         </div>
       </section>
     </main>
