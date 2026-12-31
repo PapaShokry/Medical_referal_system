@@ -71,6 +71,13 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
     }
   }
 
+  /** Stored values keep their Arabic; only the words with a translation get one. */
+  const valueLabel = (prefix: string, stored: string) => {
+    const key = `${prefix}.${stored}`;
+    const label = t(key as never) as unknown as string;
+    return label === key ? stored : label;
+  };
+
   return (
     <div>
       <header className="topbar">
@@ -132,7 +139,7 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
               {t("patients.beneficiaryType")}
               <select name="beneficiaryType" defaultValue={BENEFICIARY_TYPES[0]}>
                 {BENEFICIARY_TYPES.map((type) => (
-                  <option key={type} value={type}>{type}</option>
+                  <option key={type} value={type}>{valueLabel("value.beneficiary", type)}</option>
                 ))}
               </select>
             </label>
@@ -140,7 +147,7 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
               {t("patients.gender")}
               <select name="gender" defaultValue={SEXES[1]}>
                 {SEXES.map((option) => (
-                  <option key={option} value={option}>{option}</option>
+                  <option key={option} value={option}>{valueLabel("value.sex", option)}</option>
                 ))}
               </select>
             </label>

@@ -287,6 +287,10 @@ export const messages = {
     "table.empty": "No referral records match this view.",
     "table.snapshot": "Intake snapshot",
 
+    "value.sex.ذكر": "Male",
+    "value.sex.أنثى": "Female",
+    "value.beneficiary.مصاب": "Injured person",
+    "value.beneficiary.مرافق": "Companion",
     "queue.Ready to Send": "Ready to Send",
     "queue.Awaiting Booking": "Awaiting Booking",
     "queue.Awaiting Patient Notification": "Awaiting Patient Notification",
@@ -583,6 +587,10 @@ export const messages = {
     "table.empty": "لا توجد سجلات إحالة مطابقة لهذا العرض.",
     "table.snapshot": "ملخص التسجيل",
 
+    "value.sex.ذكر": "ذكر",
+    "value.sex.أنثى": "أنثى",
+    "value.beneficiary.مصاب": "مصاب",
+    "value.beneficiary.مرافق": "مرافق",
     "queue.Ready to Send": "جاهزة للإرسال",
     "queue.Awaiting Booking": "بانتظار الحجز",
     "queue.Awaiting Patient Notification": "بانتظار إبلاغ المريض",
