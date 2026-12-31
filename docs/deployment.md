@@ -11,6 +11,12 @@
 
 Every push to `main` builds on Vercel. CI (`.github/workflows/ci.yml`) runs lint, typecheck and tests on the same push; a green Vercel build with a red CI run means the code compiles but is not verified.
 
+## Current state of the live project
+
+- Supabase project `hnqsbllctwwwamkovknt` (`ERC_medical_referals`, eu-west-1): all five migrations applied on 31 December 2026. Verified by reading the project back: 10 tables, 6 functions (`apply_referral_lifecycle_action`, `create_patient_referral`, `decide_referral_review`, `guard_patient_identity_updates`, `is_active_user`, `is_system_lead`), the `guard_patient_identity_updates` trigger on `patients`, 18 policies, and row-level security enabled on every table.
+- The database holds **no rows**. A synthetic volunteer and System Lead were created for a walkthrough and then deleted along with their patient, referral, services, review request and audit events.
+- Vercel has both `NEXT_PUBLIC_*` variables for production, preview and development.
+
 ## First-time setup
 
 1. Create the Supabase project.

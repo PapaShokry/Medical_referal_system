@@ -2,6 +2,20 @@
 
 What proves which requirement, what has no test yet, and where the seams are. Read this before adding a test and before claiming a feature is done.
 
+## End-to-end walkthrough, 31 December 2026
+
+Run against the live deployment and the real database, signed in through the new sign-in route as a synthetic volunteer and then as a synthetic System Lead:
+
+1. Sign in → dashboard as the volunteer.
+2. Patient intake form → patient and referral created through `create_patient_referral`, with an audit event.
+3. Dashboard showed the counts and the row with an Arabic queue badge.
+4. Referral workspace showed the intake snapshot, both pending services and the audit history.
+5. Confirm dispatch → queue moved to Awaiting Booking.
+6. Close with a written reason → queue stayed in place and a closure review request was created.
+7. Signed in as the System Lead, opened the review queue, approved → the referral moved to Closed and the queue emptied.
+
+Both synthetic accounts and every row they produced were deleted afterwards; the database is back to schema with zero rows.
+
 ## How verification runs
 
 ```bash
