@@ -31,6 +31,27 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // The review queue is a System Lead surface. Hiding the navigation link is
+  // not access control: the route has to refuse on the server.
+  const { data: profile } = user
+    ? await supabase
+        .from("application_users")
+        .select("role, active")
+        .eq("id", user.id)
+        .maybeSingle()
+    : { data: null };
+  if (user && (profile?.role !== "system_lead" || !profile.active)) {
+    return (
+      <div>
+        <header className="topbar"><h1>System Lead reviews</h1></header>
+        <aside className="notice" role="alert">
+          This review queue is limited to System Leads.
+        </aside>
+      </div>
+    );
+  }
+
   if (!user) {
     return (
       <main>
