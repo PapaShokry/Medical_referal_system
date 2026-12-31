@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { KeyboardTable } from "@/components/keyboard-table";
 
 const SUMMARY_ICONS: Record<string, ReactNode> = {
   users: (
@@ -250,14 +251,7 @@ export default async function Home({ searchParams }: HomeProps) {
             <Link href="/patients" className="primary-button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> New Referral</Link>
           </div>
         </div>
-        <form className="table-toolbar" method="get">
-          <label>
-            <span className="sr-only">Search referrals</span>
-            <input name="query" defaultValue={params.query ?? ""} placeholder="Search referral or patient..." />
-          </label>
-          <button type="submit">Search</button>
-        </form>
-        <div className="table-wrap">
+        <KeyboardTable>
           <table>
             <thead>
               <tr>
@@ -310,7 +304,7 @@ export default async function Home({ searchParams }: HomeProps) {
               )}
             </tbody>
           </table>
-        </div>
+        </KeyboardTable>
       </section>
     </main>
   );

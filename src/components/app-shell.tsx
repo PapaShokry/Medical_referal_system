@@ -58,6 +58,10 @@ export function AppShell({
     document.documentElement.dir = next ? "rtl" : "ltr";
   }
 
+  // Only the pages that read a query parameter get a search field; a search box
+  // on a page that ignores it is a control that does nothing.
+  const searchesThisPage = currentPathname === "/" || currentPathname === "/patients";
+
   const activeClass = (href: string) =>
     currentPathname === href ||
     (currentPathname === "/" && typeof window !== "undefined" && window.location.search.includes("view=referrals") && href === "/?view=referrals")
@@ -118,10 +122,12 @@ export function AppShell({
             <span />
             <span />
           </button>
-          <form className="global-search" role="search" action="/patients" method="get">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-            <input name="query" aria-label="Search patients or referrals" placeholder="Search patient or referral..." />
-          </form>
+          {searchesThisPage && (
+            <form className="global-search" role="search" action={currentPathname} method="get">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+              <input name="query" aria-label="Search this page" placeholder="Search patients or referrals" />
+            </form>
+          )}
           <div className="header-actions">
             <span className="header-greeting">Welcome, {displayName}</span>
             <button type="button" className="language-button" onClick={switchLanguage}>
