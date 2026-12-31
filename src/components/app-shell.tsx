@@ -59,7 +59,10 @@ export function AppShell({
   }
 
   const activeClass = (href: string) =>
-    currentPathname === href || (currentPathname === "/" && href === "/") ? " active" : "";
+    currentPathname === href ||
+    (currentPathname === "/" && typeof window !== "undefined" && window.location.search.includes("view=referrals") && href === "/?view=referrals")
+      ? " active"
+      : "";
 
   const visibleNav = role === "system_lead"
     ? [...navItems, { href: "/reviews", label: "System Lead reviews", icon: "settings" } as const]

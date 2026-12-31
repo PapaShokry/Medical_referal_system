@@ -17,7 +17,14 @@ export default async function Home({ searchParams }: HomeProps) {
     queue: string;
     severity: string;
     created_at: string;
-    patients: { id: string; patient_id: string; name: string | null } | null;
+    patients: {
+      id: string;
+      patient_id: string;
+      name: string | null;
+      gender: string | null;
+      date_of_birth: string | null;
+    } | null;
+    bookings: Array<{ hospital: string }> ;
   }> = [];
 
   if (configured) {
@@ -34,7 +41,7 @@ export default async function Home({ searchParams }: HomeProps) {
       supabase.from("referrals").select("id", { count: "exact", head: true }).eq("queue", "Closed"),
       supabase
         .from("referrals")
-        .select("id, queue, severity, created_at, patients(id, patient_id, name)")
+        .select("id, queue, severity, created_at, patients(id, patient_id, name, gender, date_of_birth), bookings(hospital)")
         .order("updated_at", { ascending: false })
         .limit(6),
     ]);
@@ -60,8 +67,11 @@ export default async function Home({ searchParams }: HomeProps) {
               id: patientRow.id,
               patient_id: patientRow.patient_id,
               name: patientRow.name,
+              gender: patientRow.gender,
+              date_of_birth: patientRow.date_of_birth,
             }
           : null,
+        bookings: (referral.bookings ?? []) as Array<{ hospital: string }>,
       };
     });
   }
@@ -119,7 +129,7 @@ export default async function Home({ searchParams }: HomeProps) {
         <article className="panel recent-panel">
           <div className="panel-heading">
             <h2>Recent Patient Referrals</h2>
-            <Link href="/patients">View all</Link>
+            <Link href="/patients">+ New Referral</Link>
           </div>
           <div className="recent-list">
             {filteredReferrals.map((referral) => {
@@ -131,6 +141,7 @@ export default async function Home({ searchParams }: HomeProps) {
                   <div className="recent-identity">
                     <Link href={`/patients?selectedPatientId=${patient?.id ?? ""}`}>{name}</Link>
                     <span>{patient?.patient_id ?? "Patient ID unavailable"}</span>
+                    <Link href={`/referrals/${referral.id}`}>Open referral</Link>
                   </div>
                   <span className={`status-badge status-${referral.queue.toLowerCase().replaceAll(" ", "-")}`}>
                     {referral.queue}
@@ -196,6 +207,8 @@ export default async function Home({ searchParams }: HomeProps) {
                 <th><input type="checkbox" aria-label="Select all referrals" /></th>
                 <th>Patient</th>
                 <th>Patient ID</th>
+                <th>Age / Gender</th>
+                <th>Condition</th>
                 <th>Destination</th>
                 <th>Referral Date</th>
                 <th>Status</th>
@@ -217,7 +230,13 @@ export default async function Home({ searchParams }: HomeProps) {
                       </div>
                     </td>
                     <td>{patient?.patient_id ?? "-"}</td>
-                    <td>Not specified</td>
+                    <td>
+                      {patient?.date_of_birth
+                        ? `${Math.max(0, new Date().getFullYear() - new Date(patient.date_of_birth).getFullYear())} / ${patient.gender ?? "Not specified"}`
+                        : patient?.gender ?? "Not specified"}
+                    </td>
+                    <td>Intake snapshot</td>
+                    <td>{referral.bookings[0]?.hospital ?? "Not specified"}</td>
                     <td>{new Date(referral.created_at).toLocaleDateString()}</td>
                     <td><span className="status-badge">{referral.queue}</span></td>
                     <td><span className={`priority priority-${referral.severity.toLowerCase()}`}>{referral.severity}</span></td>
@@ -227,7 +246,7 @@ export default async function Home({ searchParams }: HomeProps) {
               })}
               {filteredReferrals.length === 0 && (
                 <tr>
-                  <td colSpan={8}>
+                  <td colSpan={10}>
                     <p className="empty-state">No referral records match this view.</p>
                   </td>
                 </tr>
