@@ -504,3 +504,32 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   .reports-note { padding: 0 14px; }
   .tally-row, .trend-row { grid-template-columns: minmax(0, 1fr) minmax(48px, 34%) auto; }
 }
+
+/* Live search: results sit under the field without moving the table. */
+.live-search { position: relative; flex: 1; }
+.live-search input { width: 100%; }
+.live-search-note { margin: 0.35rem 0 0; font-size: 0.85rem; opacity: 0.75; }
+.live-search-results {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 20;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #d8d8d8);
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 12%);
+  max-height: 22rem;
+  overflow: auto;
+}
+.live-search-results a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.35rem;
+  text-decoration: none;
+}
+.live-search-results a:hover,
+.live-search-results a:focus-visible { background: rgb(0 0 0 / 5%); }

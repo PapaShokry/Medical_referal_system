@@ -5,6 +5,7 @@ import { patientSearchFilter } from "@/lib/patient-domain";
 import { BENEFICIARY_TYPES, RESIDENCE_CENTERS, SEXES } from "@/lib/identity-domain";
 import { LOCALE_COOKIE, formatNumber, resolveLocale, translator } from "@/lib/i18n";
 import { createPatientReferral } from "./actions";
+import { LivePatientSearch } from "@/components/live-patient-search";
 
 type PatientsPageProps = {
   searchParams: Promise<{
@@ -179,7 +180,15 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
           <form method="get" className="search-form">
             <label>
               {t("patients.findLabel")}
-              <input name="query" defaultValue={params.query ?? ""} />
+              <LivePatientSearch
+                defaultValue={params.query ?? ""}
+                labels={{
+                  hint: t("patients.searchHint"),
+                  empty: t("patients.searchEmpty"),
+                  open: t("patients.openReferrals"),
+                  searching: t("patients.searching"),
+                }}
+              />
             </label>
             <button type="submit" disabled={!configured}>{t("patients.search")}</button>
           </form>
