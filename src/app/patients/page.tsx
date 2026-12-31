@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { patientSearchFilter } from "@/lib/patient-domain";
+import { LOCALE_COOKIE, formatNumber, resolveLocale, translator } from "@/lib/i18n";
 import { createPatientReferral } from "./actions";
 
 type PatientsPageProps = {
@@ -20,6 +23,8 @@ type PatientsPageProps = {
 
 export default async function PatientsPage({ searchParams }: PatientsPageProps) {
   const params = await searchParams;
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const t = translator(locale);
   const configured =
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
@@ -44,9 +49,7 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
 
     if (params.query?.trim()) {
       const search = params.query.trim();
-      query = query.or(
-        `patient_id.ilike.%${search}%,name.ilike.%${search}%,phone.ilike.%${search}%`,
-      );
+      query = query.or(patientSearchFilter({ patientId: search, name: search, phone: search }));
     }
 
     const { data } = await query;
@@ -54,19 +57,18 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
   }
 
   return (
-    <main>
+    <div>
       <header className="topbar">
         <div>
-          <p className="eyebrow">ERC Referral Coordination</p>
-          <h1>Patient intake</h1>
+          <p className="eyebrow">{t("patients.eyebrow")}</p>
+          <h1>{t("patients.title")}</h1>
         </div>
-        <Link className="topbar-link" href="/">Work queues</Link>
+        <Link className="topbar-link" href="/">{t("patients.workQueues")}</Link>
       </header>
 
       {!configured && (
         <aside className="notice" role="status">
-          Supabase is not configured. Patient intake cannot use the database until
-          the environment and migration are available.
+          {t("patients.unconfigured")}
         </aside>
       )}
 
@@ -76,13 +78,13 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
 
       {params.created && (
         <aside className="success" role="status">
-          Referral created: {params.created}
+          {t("patients.created", { id: params.created })}
         </aside>
       )}
 
       <section className="intake-grid">
         <article className="panel">
-          <h2>Create patient and referral</h2>
+          <h2>{t("patients.createTitle")}</h2>
           <form action={createPatientReferral} className="intake-form">
             <input
               type="hidden"
@@ -90,39 +92,39 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
               value={params.selectedPatientId ?? ""}
             />
             <label>
-              Patient ID *
+              {t("patients.patientId")}
               <input name="patientId" required maxLength={100} defaultValue={params.patientId ?? ""} />
             </label>
             <label>
-              Name
+              {t("patients.name")}
               <input name="name" maxLength={200} defaultValue={params.name ?? ""} />
             </label>
             <label>
-              Phone
+              {t("patients.phone")}
               <input name="phone" maxLength={50} defaultValue={params.phone ?? ""} />
             </label>
             <label>
-              Gender
+              {t("patients.gender")}
               <input name="gender" maxLength={50} defaultValue={params.gender ?? ""} />
             </label>
             <label>
-              Date of birth
+              {t("patients.dob")}
               <input name="dateOfBirth" type="date" />
             </label>
             <label>
-              Residence
+              {t("patients.residence")}
               <input name="residence" maxLength={200} defaultValue={params.residence ?? ""} />
             </label>
             <label>
-              Building
+              {t("patients.building")}
               <input name="building" maxLength={100} defaultValue={params.building ?? ""} />
             </label>
             <label>
-              Apartment
+              {t("patients.apartment")}
               <input name="apartment" maxLength={100} defaultValue={params.apartment ?? ""} />
             </label>
             <label>
-              Severity
+              {t("patients.severity")}
               <select name="severity" defaultValue="Routine">
                 <option>Emergency</option>
                 <option>Urgent</option>
@@ -130,52 +132,53 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
               </select>
             </label>
             <label>
-              Diagnosis or report content
+              {t("patients.diagnosis")}
               <textarea name="diagnosis" rows={4} />
             </label>
             <label>
-              Requested services (one per line)
+              {t("patients.services")}
               <textarea name="requestedServices" rows={4} />
             </label>
-            <button type="submit" disabled={!configured}>Create referral</button>
+            <button type="submit" disabled={!configured}>{t("patients.submit")}</button>
           </form>
         </article>
 
         <article className="panel">
-          <h2>Find a patient</h2>
+          <h2>{t("patients.findTitle")}</h2>
           <form method="get" className="search-form">
             <label>
-              Patient ID, name, or phone
+              {t("patients.findLabel")}
               <input name="query" defaultValue={params.query ?? ""} />
             </label>
-            <button type="submit" disabled={!configured}>Search</button>
+            <button type="submit" disabled={!configured}>{t("patients.search")}</button>
           </form>
 
           {configured && (
             <div className="patient-list">
               {(patients ?? []).map((patient) => (
                 <article key={patient.id} className="patient-row">
-                  <strong>{patient.name || "Unnamed patient"}</strong>
-                  <span>{patient.patient_id}</span>
-                  {patient.phone && <span>{patient.phone}</span>}
+                  <strong>{patient.name || t("common.unnamedPatient")}</strong>
+                  <span dir="ltr">{patient.patient_id}</span>
+                  {patient.phone && <span dir="ltr">{patient.phone}</span>}
                   <span>
-                    {patient.referrals.length} referral
-                    {patient.referrals.length === 1 ? "" : "s"}
+                    {patient.referrals.length === 1
+                      ? t("patients.referralCount", { count: formatNumber(locale, patient.referrals.length) })
+                      : t("patients.referralCountPlural", { count: formatNumber(locale, patient.referrals.length) })}
                   </span>
                   <form method="get">
                     <input type="hidden" name="selectedPatientId" value={patient.id} />
                     <input type="hidden" name="patientId" value={patient.patient_id} />
                     <input type="hidden" name="name" value={patient.name ?? ""} />
                     <input type="hidden" name="phone" value={patient.phone ?? ""} />
-                    <button type="submit">Prefill intake</button>
+                    <button type="submit">{t("patients.prefill")}</button>
                   </form>
                 </article>
               ))}
-              {patients?.length === 0 && <p>No matching patients.</p>}
+              {patients?.length === 0 && <p>{t("patients.noMatches")}</p>}
             </div>
           )}
         </article>
       </section>
-    </main>
+    </div>
   );
 }
