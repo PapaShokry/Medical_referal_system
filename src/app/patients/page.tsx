@@ -32,6 +32,8 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
+  let createdNumber: string | null = null;
+
   let patients:
     | Array<{
         id: string;
@@ -57,6 +59,16 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
 
     const { data } = await query;
     patients = data;
+
+    if (params.created) {
+      const { data: createdReferral } = await supabase
+        .from("referrals")
+        .select("patients(patient_id)")
+        .eq("id", params.created)
+        .maybeSingle();
+      const related = createdReferral?.patients as { patient_id?: string } | null;
+      createdNumber = related?.patient_id ?? null;
+    }
   }
 
   return (
@@ -83,7 +95,10 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
 
       {params.created && (
         <aside className="success" role="status">
-          {t("patients.created", { id: params.created })}
+          {createdNumber
+            ? t("patients.createdNumber", { number: createdNumber })
+            : t("patients.created")}{" "}
+          <Link href={`/referrals/${params.created}`}>{t("patients.openRecord")}</Link>
         </aside>
       )}
 
@@ -96,10 +111,7 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
               name="selectedPatientId"
               value={params.selectedPatientId ?? ""}
             />
-            <label>
-              {t("patients.patientId")}
-              <input name="patientId" required maxLength={100} defaultValue={params.patientId ?? ""} />
-            </label>
+            <input type="hidden" name="patientId" value={params.patientId ?? ""} />
             <label>
               {t("patients.name")}
               <input name="name" maxLength={200} defaultValue={params.name ?? ""} />
