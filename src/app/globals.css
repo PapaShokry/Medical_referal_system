@@ -12,6 +12,7 @@
   --canvas: #f7f7f8;
   --white: #ffffff;
   --surface-card: #ffffff;
+  --header-bg: rgb(255 255 255 / 96%);
   --emergency-bg: #fdebec;
   --emergency-text: #a5222f;
   --urgent-text: #90600f;
@@ -158,7 +159,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   gap: 16px;
   padding: 0 28px;
   border-bottom: 1px solid var(--line);
-  background: rgb(255 255 255 / 96%);
+  background: var(--header-bg);
   backdrop-filter: blur(10px);
 }
 
@@ -548,8 +549,8 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
    colour. The system preference decides; there is no toggle yet. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --red-900: #f3d3d7;
-    --red-800: #f0bcc2;
+    --red-900: #1a0f11;
+    --red-800: #7d1a26;
     --red-700: #c9384c;
     --accent-text: #f0a2ac;
     --red-100: #3a1b20;
@@ -559,6 +560,7 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
     --line-soft: #26292f;
     --canvas: #121316;
     --surface-card: #1b1d21;
+    --header-bg: rgb(18 19 22 / 92%);
     --surface-subtle: #1e2126;
     --surface-raised: #202329;
     --surface-sunken: #17191d;
