@@ -125,3 +125,33 @@ export function sharePointCsvRows(referrals: SharePointReferral[]): Array<(strin
     referral.notes,
   ]);
 }
+
+export type CompactEmailReferral = {
+  name: string;
+  patientId: string;
+  age: number | "";
+  gender: string;
+  residence: string;
+  contacts: string;
+  diagnosis: string;
+  services: string[];
+  severity: string;
+  notes: string;
+};
+
+export function compactEmailTableRows(
+  referrals: CompactEmailReferral[],
+): Array<(string | number)[]> {
+  return referrals.map((referral, index) => [
+    index + 1,
+    referral.name,
+    referral.patientId,
+    `${referral.age || ""}${referral.age && referral.gender ? " / " : ""}${referral.gender}`,
+    referral.residence,
+    referral.contacts,
+    referral.diagnosis,
+    referral.services.join("، "),
+    referral.severity,
+    referral.notes,
+  ]);
+}

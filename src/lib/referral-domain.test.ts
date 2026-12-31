@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyReferralAction,
   normalizeEgyptianPhone,
+  compactEmailTableRows,
   sharePointCsvRows,
   type Referral,
 } from "./referral-domain";
@@ -101,5 +102,34 @@ describe("agency export", () => {
       },
     ]);
     expect(rows[0]).toHaveLength(14);
+  });
+
+  it("creates exactly the agreed 10-column compact email rows", () => {
+    const rows = compactEmailTableRows([
+      {
+        name: "Synthetic Patient",
+        patientId: "P-100",
+        age: 30,
+        gender: "Female",
+        residence: "Cairo",
+        contacts: "201000000000",
+        diagnosis: "Synthetic",
+        services: ["MRI"],
+        severity: "Urgent",
+        notes: "Synthetic note",
+      },
+    ]);
+    expect(rows[0]).toEqual([
+      1,
+      "Synthetic Patient",
+      "P-100",
+      "30 / Female",
+      "Cairo",
+      "201000000000",
+      "Synthetic",
+      "MRI",
+      "Urgent",
+      "Synthetic note",
+    ]);
   });
 });

@@ -25,9 +25,8 @@ export default function Home() {
 
       {!configured && (
         <aside className="notice" role="status">
-          Supabase is not configured. Copy <code>.env.example</code> to{" "}
-          <code>.env.local</code>, add the publishable key and project URL, then
-          apply the migration in <code>supabase/migrations</code>.
+          Prototype mode: dashboard values and linked workspace data are synthetic.
+          Supabase is not configured yet.
         </aside>
       )}
 
