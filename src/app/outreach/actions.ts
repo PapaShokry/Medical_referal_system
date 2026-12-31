@@ -1,80 +1,109 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { validateAttempt } from "@/lib/contact-attempt";
 import { leaseStatus } from "@/lib/outreach";
+import { requireApplicationUser } from "@/lib/session";
 
-export type LogResult = { ok: true } | { ok: false; reason: "signin" | "locked" | "invalid" | "failed"; detail?: string };
+/** Takes the five-minute lease on a patient, or says who holds it. */
+export async function startContact(formData: FormData) {
+  const referralId = String(formData.get("referralId") ?? "").trim();
+  const patientId = String(formData.get("patientId") ?? "").trim();
+  if (!referralId || !patientId) redirect("/outreach?error=missing");
 
-/**
- * Logs a contact attempt. The five-minute lease is checked here, against the
- * database, so two volunteers cannot both log the same patient: whoever holds
- * the lock owns the next five minutes.
- */
-export async function logContactAttempt(formData: FormData): Promise<LogResult> {
-  const patientId = String(formData.get("patient_id") ?? "");
-  const referralId = String(formData.get("referral_id") ?? "");
-  const channel = String(formData.get("channel") ?? "Phone");
-  const outcome = String(formData.get("outcome") ?? "").trim();
-  const details = String(formData.get("details") ?? "").trim();
-  const retryDate = String(formData.get("retry_date") ?? "").trim();
-
-  if (!patientId || !referralId || !outcome) return { ok: false, reason: "invalid" };
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, reason: "signin" };
+  const { supabase, user } = await requireApplicationUser({ returnPath: "/outreach" });
 
   const { data: lock } = await supabase
     .from("contact_locks")
-    .select("patient_id, owner_id, referral_id, started_at")
+    .select("owner_id, started_at, application_users(display_name)")
     .eq("patient_id", patientId)
     .maybeSingle();
 
-  if (lock) {
-    const { data: owner } = await supabase
-      .from("application_users")
-      .select("display_name")
-      .eq("id", lock.owner_id)
-      .maybeSingle();
-    const status = leaseStatus(
-      {
-        ownerId: lock.owner_id,
-        ownerName: owner?.display_name ?? "",
-        startedAt: lock.started_at,
-      },
-      user.id,
-      new Date(),
+  const ownerName =
+    (lock?.application_users as { display_name?: string } | null)?.display_name ?? "—";
+  const status = leaseStatus(
+    lock ? { ownerId: lock.owner_id as string, ownerName, startedAt: lock.started_at as string } : null,
+    user.id,
+    new Date(),
+  );
+
+  if (!status.available) {
+    redirect(
+      `/outreach?error=${encodeURIComponent(`contact-locked:${status.heldBy}`)}`,
     );
-    if (!status.available) {
-      return { ok: false, reason: "locked", detail: `${status.heldBy}|${status.minutesLeft}` };
-    }
   }
 
-  const { error: lockError } = await supabase.from("contact_locks").upsert(
+  const { error } = await supabase.from("contact_locks").upsert(
     {
       patient_id: patientId,
-      owner_id: user.id,
       referral_id: referralId,
+      owner_id: user.id,
       started_at: new Date().toISOString(),
     },
     { onConflict: "patient_id" },
   );
-  if (lockError) return { ok: false, reason: "failed", detail: lockError.message };
 
-  const { error } = await supabase.from("contact_attempts").insert({
-    patient_id: patientId,
-    referral_id: referralId,
-    channel,
-    outcome,
-    details: details || null,
-    retry_date: retryDate || null,
-    actor_id: user.id,
-  });
-  if (error) return { ok: false, reason: "failed", detail: error.message };
+  if (error) redirect(`/outreach?error=${encodeURIComponent(error.message)}`);
 
   revalidatePath("/outreach");
-  return { ok: true };
+  redirect(`/outreach?contact=${referralId}`);
+}
+
+/** Records one attempt. Several channels in a day are several rows, one day. */
+export async function logContactAttempt(formData: FormData) {
+  const referralId = String(formData.get("referralId") ?? "").trim();
+  const patientId = String(formData.get("patientId") ?? "").trim();
+  const { supabase, user } = await requireApplicationUser({ returnPath: "/outreach" });
+
+  const parsed = validateAttempt(
+    {
+      referralId,
+      patientId,
+      channel: String(formData.get("channel") ?? ""),
+      outcome: String(formData.get("outcome") ?? ""),
+      details: String(formData.get("details") ?? ""),
+      retryDate: String(formData.get("retryDate") ?? ""),
+      confirmerName: String(formData.get("confirmerName") ?? ""),
+      confirmerRelationship: String(formData.get("confirmerRelationship") ?? ""),
+    },
+    new Date(),
+  );
+
+  if (!parsed.ok) {
+    const first = Object.values(parsed.errors)[0] ?? "invalid";
+    redirect(`/outreach?error=${encodeURIComponent(`attempt:${first}`)}`);
+  }
+
+  const { data: lock } = await supabase
+    .from("contact_locks")
+    .select("owner_id, started_at")
+    .eq("patient_id", patientId)
+    .maybeSingle();
+
+  const status = leaseStatus(
+    lock ? { ownerId: lock.owner_id as string, ownerName: "", startedAt: lock.started_at as string } : null,
+    user.id,
+    new Date(),
+  );
+  if (!status.available) {
+    redirect("/outreach?error=contact-locked");
+  }
+
+  const { error } = await supabase.from("contact_attempts").insert({
+    patient_id: parsed.value.patientId,
+    referral_id: parsed.value.referralId,
+    channel: parsed.value.channel,
+    outcome: parsed.value.outcome,
+    details: parsed.value.details,
+    retry_date: parsed.value.retryDate,
+    confirmer_name: parsed.value.confirmerName,
+    confirmer_relationship: parsed.value.confirmerRelationship,
+    actor_id: user.id,
+  });
+
+  if (error) redirect(`/outreach?error=${encodeURIComponent(error.message)}`);
+
+  revalidatePath("/outreach");
+  redirect("/outreach?logged=1");
 }

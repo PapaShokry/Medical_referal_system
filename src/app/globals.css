@@ -583,3 +583,16 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
     --shadow: 0 8px 28px rgb(0 0 0 / 45%);
   }
 }
+
+/* Outreach: the call list. One card per patient, the reason on the card so a
+   volunteer reads why the person is on the list without opening anything. */
+.outreach-list { display: grid; gap: 14px; max-width: 1424px; margin: 0 28px 28px; }
+.outreach-card { padding: 16px 18px; }
+.outreach-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.outreach-card-head h3 { margin: 0; font-size: 16px; }
+.outreach-card-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.outreach-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.outreach-actions button { border: 0; border-radius: 8px; background: var(--red-700); color: white; padding: 9px 12px; font: inherit; font-weight: 750; cursor: pointer; }
+.outreach-form { margin-top: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.outreach-counts { display: flex; flex-wrap: wrap; gap: 18px; margin: 0; padding: 0 18px 16px; list-style: none; font-size: 12px; color: var(--muted); }
+.outreach-counts strong { display: block; font-size: 20px; color: var(--ink); }
