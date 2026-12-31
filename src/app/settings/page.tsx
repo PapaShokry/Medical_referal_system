@@ -28,7 +28,9 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
 
       {params.error && (
         <aside className="notice" role="alert">
-          {params.error === "empty"
+          {params.error === "refused"
+            ? t("settings.refused")
+            : params.error === "empty"
             ? t("settings.nameEmpty")
             : params.error === "too-short" || params.error === "too-long" || params.error === "not-a-name"
               ? t("settings.nameInvalid")
