@@ -147,3 +147,29 @@ export function createIntakeSnapshot(input: {
     ...(input.apartment ? { apartment: input.apartment } : {}),
   };
 }
+
+const POSTGREST_SYNTAX = /[(),*%"'\\]/g;
+
+function searchTerm(value: string | null): string | null {
+  const cleaned = (value ?? "").replace(POSTGREST_SYNTAX, " ").trim();
+  return cleaned ? `%${cleaned}%` : null;
+}
+
+/**
+ * Builds the PostgREST `or` filter for the patient search box.
+ *
+ * Each supplied value becomes one `ilike` condition and nothing else: commas,
+ * parentheses, quotes and wildcard characters are removed before the value
+ * reaches the query, so a name or patient ID cannot add a condition to the
+ * filter. An empty field contributes no condition at all rather than matching
+ * every row.
+ */
+export function patientSearchFilter(input: PatientMatchInput): string {
+  const conditions = [
+    ["patient_id", searchTerm(input.patientId)],
+    ["name", searchTerm(input.name)],
+    ["phone", searchTerm(input.phone)],
+  ].flatMap(([column, term]) => (term ? [`${column}.ilike.${term}`] : []));
+
+  return conditions.join(",");
+}

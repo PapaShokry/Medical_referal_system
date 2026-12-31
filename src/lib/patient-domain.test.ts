@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   classifyPatientMatch,
+  patientSearchFilter,
   createIntakeSnapshot,
   type PatientProfile,
 } from "./patient-domain";
@@ -98,5 +99,31 @@ describe("intake snapshots", () => {
       diagnosis: "Synthetic report value",
       requestedServices: ["MRI"],
     });
+  });
+});
+
+describe("patient search filter", () => {
+  it("builds one condition per supplied value", () => {
+    expect(patientSearchFilter({ patientId: "P-1", name: "Synthetic", phone: null })).toBe(
+      "patient_id.ilike.%P-1%,name.ilike.%Synthetic%",
+    );
+  });
+
+  it("omits an empty field instead of matching every row", () => {
+    expect(patientSearchFilter({ patientId: "P-1", name: "", phone: null })).toBe(
+      "patient_id.ilike.%P-1%",
+    );
+  });
+
+  it("cannot be used to add a condition to the filter", () => {
+    expect(
+      patientSearchFilter({ patientId: "P-1,role.eq.system_lead", name: null, phone: null }),
+    ).toBe("patient_id.ilike.%P-1 role.eq.system_lead%");
+  });
+
+  it("strips wildcard characters from the search value", () => {
+    expect(patientSearchFilter({ patientId: "P%*_1", name: null, phone: null })).toBe(
+      "patient_id.ilike.%P  _1%",
+    );
   });
 });

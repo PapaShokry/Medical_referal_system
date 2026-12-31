@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { classifyPatientMatch, createIntakeSnapshot } from "@/lib/patient-domain";
+import {
+  classifyPatientMatch,
+  createIntakeSnapshot,
+  patientSearchFilter,
+} from "@/lib/patient-domain";
 import { createClient } from "@/lib/supabase/server";
 
 export async function createPatientReferral(formData: FormData) {
@@ -42,9 +46,7 @@ export async function createPatientReferral(formData: FormData) {
   const { data: candidates, error: searchError } = await supabase
     .from("patients")
     .select("id, patient_id, name, phone")
-    .or(
-      `patient_id.ilike.%${patientId}%,name.ilike.%${name ?? ""}%,phone.ilike.%${phone ?? ""}%`,
-    )
+    .or(patientSearchFilter({ patientId, name, phone }))
     .limit(20);
 
   if (searchError) {
