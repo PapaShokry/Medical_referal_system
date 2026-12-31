@@ -19,6 +19,18 @@ describe("referral lifecycle", () => {
     expect(applyReferralAction(referral, "confirm_dispatch").queue).toBe("Awaiting Booking");
   });
 
+  it("does not confirm dispatch for a referral outside Ready to Send", () => {
+    const referral: Referral = {
+      id: "ref-1",
+      queue: "Awaiting Booking",
+      pendingServices: [],
+      closureReviewStatus: null,
+    };
+    expect(() => applyReferralAction(referral, "confirm_dispatch")).toThrow(
+      "Only Ready to Send referrals may be confirmed as dispatched",
+    );
+  });
+
   it("requires a reason to close a referral with pending services", () => {
     const referral: Referral = {
       id: "ref-1",

@@ -31,6 +31,9 @@ export function applyReferralAction(
     case "generate_export":
       return { ...referral };
     case "confirm_dispatch":
+      if (referral.queue !== "Ready to Send") {
+        throw new Error("Only Ready to Send referrals may be confirmed as dispatched");
+      }
       return { ...referral, queue: "Awaiting Booking" };
     case "commit_booking":
       return { ...referral, queue: "Awaiting Patient Notification" };

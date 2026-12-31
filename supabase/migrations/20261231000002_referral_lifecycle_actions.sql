@@ -1,0 +1,180 @@
+create or replace function public.apply_referral_lifecycle_action(
+  p_referral_id uuid,
+  p_action text,
+  p_details jsonb default '{}'::jsonb
+)
+returns text
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_queue text;
+  v_pending_count integer;
+  v_reason text;
+  v_target_queue text;
+  v_due_date date;
+  v_hospital text;
+  v_appointment_date date;
+begin
+  if not public.is_active_user() then
+    raise exception 'Active application user required';
+  end;
+
+  select queue into v_queue
+  from public.referrals
+  where id = p_referral_id;
+
+  if v_queue is null then
+    raise exception 'Referral not found';
+  end;
+
+  if p_action = 'confirm_dispatch' then
+    if v_queue <> 'Ready to Send' then
+      raise exception 'Only Ready to Send referrals may be confirmed as dispatched';
+    end;
+    update public.referrals
+    set queue = 'Awaiting Booking', updated_at = now()
+    where id = p_referral_id;
+  elsif p_action = 'commit_booking' then
+    v_hospital := nullif(trim(coalesce(p_details->>'hospital', '')), '');
+    v_appointment_date := nullif(p_details->>'appointment_date', '')::date;
+    if v_hospital is null or v_appointment_date is null then
+      raise exception 'Hospital and appointment date are required';
+    end;
+    insert into public.bookings (
+      referral_id,
+      hospital,
+      appointment_date,
+      source
+    )
+    values (
+      p_referral_id,
+      v_hospital,
+      v_appointment_date,
+      p_details
+    );
+    update public.referrals
+    set queue = 'Awaiting Patient Notification',
+        due_at = v_appointment_date,
+        updated_at = now()
+    where id = p_referral_id;
+  elsif p_action = 'postpone' then
+    v_appointment_date := nullif(p_details->>'new_date', '')::date;
+    if v_appointment_date is not null then
+      update public.referrals
+      set queue = 'Awaiting Patient Notification',
+          due_at = v_appointment_date,
+          updated_at = now()
+      where id = p_referral_id;
+    else
+      update public.referrals
+      set queue = 'Waiting for New Date',
+          updated_at = now()
+      where id = p_referral_id;
+    end;
+  elsif p_action = 'close' then
+    v_reason := nullif(trim(coalesce(p_details->>'reason', '')), '');
+    select count(*) into v_pending_count
+    from public.requested_services
+    where referral_id = p_referral_id
+      and pending;
+    if v_pending_count > 0 and v_reason is null then
+      raise exception 'A written closure reason is required';
+    end;
+    if v_reason is null then
+      raise exception 'A closure reason is required';
+    end;
+    update public.referrals
+    set queue = 'Closed', updated_at = now()
+    where id = p_referral_id;
+    insert into public.review_requests (
+      referral_id,
+      kind,
+      status,
+      reason,
+      payload,
+      requested_by
+    )
+    values (
+      p_referral_id,
+      'closure',
+      'pending',
+      v_reason,
+      p_details,
+      (select auth.uid())
+    );
+  elsif p_action = 'reopen' then
+    v_target_queue := nullif(trim(coalesce(p_details->>'target_queue', '')), '');
+    v_reason := nullif(trim(coalesce(p_details->>'reason', '')), '');
+    v_due_date := nullif(p_details->>'due_date', '')::date;
+    if v_target_queue not in (
+      'Ready to Send',
+      'Awaiting Booking',
+      'Awaiting Patient Notification',
+      'Appointment Reminders',
+      'Follow-Up',
+      'Waiting for New Date'
+    ) then
+      raise exception 'A target active queue is required';
+    end;
+    if v_reason is null then
+      raise exception 'A written reopening reason is required';
+    end;
+    if v_due_date is null then
+      raise exception 'A newly relevant due date is required';
+    end;
+    update public.referrals
+    set queue = v_target_queue,
+        due_at = v_due_date,
+        updated_at = now()
+    where id = p_referral_id;
+    insert into public.review_requests (
+      referral_id,
+      kind,
+      status,
+      reason,
+      payload,
+      requested_by
+    )
+    values (
+      p_referral_id,
+      'reopening',
+      'pending',
+      v_reason,
+      p_details,
+      (select auth.uid())
+    );
+  else
+    raise exception 'Unsupported referral lifecycle action';
+  end;
+
+  insert into public.audit_events (
+    actor_id,
+    entity_type,
+    entity_id,
+    action,
+    previous_value,
+    new_value,
+    reason
+  )
+  values (
+    (select auth.uid()),
+    'referral',
+    p_referral_id::text,
+    p_action,
+    jsonb_build_object('queue', v_queue),
+    jsonb_build_object(
+      'queue',
+      (select queue from public.referrals where id = p_referral_id),
+      'details',
+      p_details
+    ),
+    v_reason
+  );
+
+  return (select queue from public.referrals where id = p_referral_id);
+end;
+$$;
+
+grant execute on function public.apply_referral_lifecycle_action(uuid, text, jsonb) to authenticated;
