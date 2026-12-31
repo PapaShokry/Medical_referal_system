@@ -290,10 +290,10 @@ The repository currently contains:
 - Role-aware System Lead review navigation
 - Route-level placeholder surfaces for reports, settings, and support
 
-The UI is not a complete prototype for every approved workflow. Agency exchange,
-outreach, supervision, attachment, and audit surfaces still contain
-prototype-only or disabled controls until environment-backed persistence and
-authorization workflows are implemented.
+The UI is not a complete prototype for every approved workflow. Settings,
+support, agency exchange, outreach, supervision, attachment, and audit surfaces
+still contain prototype-only or disabled controls until environment-backed
+persistence and authorization workflows are implemented.
 
 Issue [14 — Implement the Medical Referral System from the approved specification package](https://github.com/PapaShokry/Medical_referal_system/issues/14) remains open because the implementation does not yet include the complete workflow set. Remaining work includes patient and referral workflows, agency import/export persistence, outreach, attachments, lock recovery, bilingual UI, supervisor review, analytics, audit screens, and environment-backed integration tests.
 

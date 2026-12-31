@@ -43,8 +43,9 @@ describe("AppShell", () => {
       </AppShell>,
     );
 
-    expect(html).toContain('href="/agency"');
     expect(html).toContain('href="/reports"');
+    expect(html).toContain('class="nav-link active" aria-current="page" href="/reports"');
+    expect(html).toContain('href="/agency"');
     expect(html).toContain('href="/settings"');
     expect(html).toContain('href="/support"');
   });

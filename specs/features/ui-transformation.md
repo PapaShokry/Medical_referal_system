@@ -144,7 +144,8 @@ Use the fewest externally observable seams needed:
 
 - Implemented: shared application shell, responsive sidebar/drawer behavior,
   page header, dashboard shell, role-aware review destination, and distinct
-  route destinations for reports, settings, and support.
+  route destinations for reports, settings, and support. The reports route
+  displays authorized aggregate referral totals when Supabase is configured.
 - Remaining: real server-side dashboard and referral-table search/filter/sort/
   pagination, complete Arabic presentation, real reports and settings behavior,
   live agency exchange, booking and outreach persistence, review decisions,
