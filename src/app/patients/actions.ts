@@ -8,6 +8,8 @@ import {
   patientSearchFilter,
 } from "@/lib/patient-domain";
 import { isReferralSeverity } from "@/lib/referral-domain";
+import { validateIdentity } from "@/lib/identity-domain";
+import { cairoToday } from "@/lib/identity-domain";
 import { requireApplicationUser } from "@/lib/session";
 
 export async function createPatientReferral(formData: FormData) {
@@ -35,6 +37,38 @@ export async function createPatientReferral(formData: FormData) {
 
   if (!isReferralSeverity(severity)) {
     redirect("/patients?error=Select a valid severity");
+  }
+
+  const palestinianId = String(formData.get("palestinianId") ?? "").trim() || null;
+  const secondaryPhone = String(formData.get("secondaryPhone") ?? "").trim();
+  const beneficiaryType = String(formData.get("beneficiaryType") ?? "").trim();
+  const age = String(formData.get("age") ?? "").trim();
+  const sex = gender ?? "";
+
+  // The same rules the registration form applied, in one place: nine digits with
+  // a Luhn check, an Egyptian mobile, a real date of birth that is not in the
+  // future on the Cairo calendar, a four-word Arabic name, and the form's own
+  // lists for the residence centre, the beneficiary type and sex.
+  const identity = validateIdentity(
+    {
+      fullName: name ?? "",
+      palestinianId: palestinianId ?? "",
+      primaryPhone: phone ?? "",
+      secondaryPhone,
+      dateOfBirth: dateOfBirth ?? "",
+      beneficiaryType,
+      sex,
+      residenceCenter: residence ?? "",
+      buildingNumber: building ?? "",
+      apartmentNumber: apartment ?? "",
+      age,
+    },
+    cairoToday(),
+  );
+
+  if (!identity.ok) {
+    const first = Object.keys(identity.errors)[0] ?? "identity";
+    redirect(`/patients?error=${encodeURIComponent(`identity:${first}`)}`);
   }
 
   const { data: candidates, error: searchError } = await supabase
@@ -92,16 +126,17 @@ export async function createPatientReferral(formData: FormData) {
     {
       p_existing_patient_id: selectedProfile?.id ?? null,
       p_patient_id: patientId,
-      p_name: name,
-      p_phone: phone,
-      p_gender: gender,
+      p_name: identity.value.fullName,
+      p_phone: identity.value.primaryPhone,
+      p_gender: identity.value.sex,
       p_date_of_birth: dateOfBirth,
-      p_residence: residence,
-      p_building: building,
-      p_apartment: apartment,
+      p_residence: identity.value.residenceCenter,
+      p_building: identity.value.buildingNumber,
+      p_apartment: identity.value.apartmentNumber,
       p_severity: severity,
       p_intake_snapshot: intakeSnapshot,
       p_requested_services: requestedServices,
+      p_palestinian_id: identity.value.palestinianId,
     },
   );
 

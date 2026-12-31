@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { patientSearchFilter } from "@/lib/patient-domain";
+import { BENEFICIARY_TYPES, RESIDENCE_CENTERS, SEXES } from "@/lib/identity-domain";
 import { LOCALE_COOKIE, formatNumber, resolveLocale, translator } from "@/lib/i18n";
 import { createPatientReferral } from "./actions";
 
@@ -73,7 +74,9 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
       )}
 
       {params.error && (
-        <aside className="notice" role="alert">{params.error}</aside>
+        <aside className="notice" role="alert">
+          {params.error.startsWith("identity:") ? t("patients.identityError") : params.error}
+        </aside>
       )}
 
       {params.created && (
@@ -101,11 +104,31 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
             </label>
             <label>
               {t("patients.phone")}
-              <input name="phone" maxLength={50} defaultValue={params.phone ?? ""} />
+              <input name="phone" inputMode="numeric" maxLength={11} pattern="01[0125][0-9]{8}" defaultValue={params.phone ?? ""} />
+            </label>
+            <label>
+              {t("patients.secondaryPhone")}
+              <input name="secondaryPhone" inputMode="numeric" maxLength={11} />
+            </label>
+            <label>
+              {t("patients.palestinianId")}
+              <input name="palestinianId" inputMode="numeric" maxLength={9} pattern="[0-9]{9}" />
+            </label>
+            <label>
+              {t("patients.beneficiaryType")}
+              <select name="beneficiaryType" defaultValue={BENEFICIARY_TYPES[0]}>
+                {BENEFICIARY_TYPES.map((type) => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
+              </select>
             </label>
             <label>
               {t("patients.gender")}
-              <input name="gender" maxLength={50} defaultValue={params.gender ?? ""} />
+              <select name="gender" defaultValue={SEXES[1]}>
+                {SEXES.map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
             </label>
             <label>
               {t("patients.dob")}
@@ -113,15 +136,23 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
             </label>
             <label>
               {t("patients.residence")}
-              <input name="residence" maxLength={200} defaultValue={params.residence ?? ""} />
+              <select name="residence" defaultValue={params.residence ?? RESIDENCE_CENTERS[0]}>
+                {RESIDENCE_CENTERS.map((center) => (
+                  <option key={center} value={center}>{center}</option>
+                ))}
+              </select>
             </label>
             <label>
               {t("patients.building")}
-              <input name="building" maxLength={100} defaultValue={params.building ?? ""} />
+              <input name="building" inputMode="numeric" maxLength={3} defaultValue={params.building ?? ""} />
             </label>
             <label>
               {t("patients.apartment")}
-              <input name="apartment" maxLength={100} defaultValue={params.apartment ?? ""} />
+              <input name="apartment" inputMode="numeric" maxLength={2} defaultValue={params.apartment ?? ""} />
+            </label>
+            <label>
+              {t("patients.age")}
+              <input name="age" inputMode="numeric" maxLength={3} />
             </label>
             <label>
               {t("patients.severity")}

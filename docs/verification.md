@@ -29,6 +29,22 @@ Two defects were found and fixed in this pass:
 
 `/agency`, `/outreach`, `/settings` and `/support` are static mockups: they query nothing. Outreach shows a hard-coded patient with a fixed timestamp and disabled buttons; agency has no export or booking import wired. They are named here so that "every route renders" is not mistaken for "every route works".
 
+## Identity rules, and where each one lives
+
+Ported from the ERC registration form. The application refuses bad input with a readable message; the database refuses it even if something else writes. "Pure" means `src/lib/identity-domain.ts`, tested in `identity-domain.test.ts`; "SQL" means enforced by the database and tested in `test/db/identity.test.ts`.
+
+| Rule | Pure | Form | SQL |
+| --- | --- | --- | --- |
+| Palestinian ID: nine digits, not `000000000`, Luhn with weights 1,2,1,2,1,2,1,2,1, product above nine minus nine, total divisible by ten | yes | `pattern`, `maxLength` | `is_valid_palestinian_id` + `patients_palestinian_id_valid` check, and the intake RPC raises |
+| Full name: at least four words, every word Arabic letters only | yes | — | not enforced (names are free text in the database) |
+| Egyptian mobile: `01[0125]` plus eight digits | yes | `pattern` | not enforced |
+| Date of birth: real calendar date, not in the future on the Cairo calendar | yes, with today injected | `type="date"` | not enforced |
+| Text fields: control characters stripped, trimmed, maximum length refused rather than truncated | yes | `maxLength` | column types and lengths |
+| Residence centre, beneficiary type and sex come from the form's own lists | yes | `select` | not enforced (stored as text) |
+| Arabic comparison key for duplicate detection | yes, `arabicComparisonKey` | — | `arabic_name_key` in a trigger, stored in `patients.name_key`, indexed |
+
+The comparison key is never displayed and never replaces the stored name: the trigger writes it from `name` on insert and on any name change, so two spellings of one name share a key while each row keeps exactly what was typed.
+
 ## How verification runs
 
 ```bash
