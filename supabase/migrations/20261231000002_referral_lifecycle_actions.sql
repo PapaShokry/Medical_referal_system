@@ -19,7 +19,7 @@ declare
 begin
   if not public.is_active_user() then
     raise exception 'Active application user required';
-  end;
+  end if;
 
   select queue into v_queue
   from public.referrals
@@ -27,24 +27,24 @@ begin
 
   if v_queue is null then
     raise exception 'Referral not found';
-  end;
+  end if;
 
   if p_action = 'confirm_dispatch' then
     if v_queue <> 'Ready to Send' then
       raise exception 'Only Ready to Send referrals may be confirmed as dispatched';
-    end;
+    end if;
     update public.referrals
     set queue = 'Awaiting Booking', updated_at = now()
     where id = p_referral_id;
   elsif p_action = 'commit_booking' then
     if v_queue <> 'Awaiting Booking' then
       raise exception 'A booking can only be committed from Awaiting Booking';
-    end;
+    end if;
     v_hospital := nullif(trim(coalesce(p_details->>'hospital', '')), '');
     v_appointment_date := nullif(p_details->>'appointment_date', '')::date;
     if v_hospital is null or v_appointment_date is null then
       raise exception 'Hospital and appointment date are required';
-    end;
+    end if;
     insert into public.bookings (
       referral_id,
       hospital,
@@ -67,7 +67,7 @@ begin
   elsif p_action = 'postpone' then
     if v_queue not in ('Appointment Reminders', 'Awaiting Patient Notification') then
       raise exception 'Postponement must originate from an active appointment queue';
-    end;
+    end if;
     v_appointment_date := nullif(p_details->>'new_date', '')::date;
     if v_appointment_date is not null then
       v_hospital := coalesce(
@@ -80,7 +80,7 @@ begin
       );
       if v_hospital is null then
         raise exception 'A hospital is required to save a postponed booking';
-      end;
+      end if;
       insert into public.bookings (
         referral_id,
         hospital,
@@ -105,11 +105,11 @@ begin
       set queue = 'Waiting for New Date',
           updated_at = now()
       where id = p_referral_id;
-    end;
+    end if;
   elsif p_action = 'close' then
     if v_queue = 'Closed' then
       raise exception 'Referral is already Closed';
-    end;
+    end if;
     v_reason := nullif(trim(coalesce(p_details->>'reason', '')), '');
     select count(*) into v_pending_count
     from public.requested_services
@@ -117,10 +117,10 @@ begin
       and pending;
     if v_pending_count > 0 and v_reason is null then
       raise exception 'A written closure reason is required';
-    end;
+    end if;
     if v_reason is null then
       raise exception 'A closure reason is required';
-    end;
+    end if;
     insert into public.review_requests (
       referral_id,
       kind,
@@ -140,7 +140,7 @@ begin
   elsif p_action = 'reopen' then
     if v_queue <> 'Closed' then
       raise exception 'Only Closed referrals may be reopened';
-    end;
+    end if;
     v_target_queue := nullif(trim(coalesce(p_details->>'target_queue', '')), '');
     v_reason := nullif(trim(coalesce(p_details->>'reason', '')), '');
     v_due_date := nullif(p_details->>'due_date', '')::date;
@@ -153,13 +153,13 @@ begin
       'Waiting for New Date'
     ) then
       raise exception 'A target active queue is required';
-    end;
+    end if;
     if v_reason is null then
       raise exception 'A written reopening reason is required';
-    end;
+    end if;
     if v_due_date is null then
       raise exception 'A newly relevant due date is required';
-    end;
+    end if;
     insert into public.review_requests (
       referral_id,
       kind,
@@ -178,7 +178,7 @@ begin
     );
   else
     raise exception 'Unsupported referral lifecycle action';
-  end;
+  end if;
 
   insert into public.audit_events (
     actor_id,
@@ -232,10 +232,10 @@ declare
 begin
   if not public.is_system_lead() then
     raise exception 'System Lead review authorization required';
-  end;
+  end if;
   if p_decision not in ('approved', 'rejected') then
     raise exception 'A valid review decision is required';
-  end;
+  end if;
 
   select kind, status, referral_id, payload
   into v_kind, v_status, v_referral_id, v_payload
@@ -245,10 +245,10 @@ begin
 
   if v_status is null then
     raise exception 'Review request not found';
-  end;
+  end if;
   if v_status <> 'pending' then
     raise exception 'Review request has already been decided';
-  end;
+  end if;
 
   select queue, due_at
   into v_previous_queue, v_previous_due
@@ -266,7 +266,7 @@ begin
 
   if not found then
     raise exception 'Review request has already been decided';
-  end;
+  end if;
 
   if p_decision = 'approved' and v_kind = 'closure' then
     update public.referrals
@@ -284,13 +284,13 @@ begin
       'Waiting for New Date'
     ) or v_due_date is null then
       raise exception 'Approved reopening payload is incomplete';
-    end;
+    end if;
     update public.referrals
     set queue = v_target_queue,
         due_at = v_due_date,
         updated_at = now()
     where id = v_referral_id;
-  end;
+  end if;
 
   if p_decision = 'approved' and v_kind in ('closure', 'reopening') then
     insert into public.audit_events (
@@ -316,7 +316,7 @@ begin
       ),
       p_reason
     );
-  end;
+  end if;
 
   insert into public.audit_events (
     actor_id,

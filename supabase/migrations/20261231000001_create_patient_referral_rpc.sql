@@ -24,15 +24,15 @@ declare
 begin
   if nullif(trim(p_patient_id), '') is null then
     raise exception 'A patient ID is required';
-  end;
+  end if;
 
   if not public.is_active_user() then
     raise exception 'Active application user required';
-  end;
+  end if;
 
   if p_severity not in ('Emergency', 'Urgent', 'Routine') then
     raise exception 'Invalid referral severity';
-  end;
+  end if;
 
   if p_existing_patient_id is not null then
     select id into v_patient_id
@@ -42,7 +42,7 @@ begin
 
     if v_patient_id is null then
       raise exception 'Selected patient profile not found';
-    end;
+    end if;
   else
     insert into public.patients (
       patient_id,
@@ -86,7 +86,7 @@ begin
         'phone', p_phone
       )
     );
-  end;
+  end if;
 
   insert into public.referrals (
     patient_id,
@@ -115,7 +115,7 @@ begin
         trim(v_service),
         true
       );
-    end;
+    end if;
   end loop;
 
   insert into public.audit_events (

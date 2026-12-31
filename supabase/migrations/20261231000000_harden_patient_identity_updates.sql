@@ -28,7 +28,7 @@ begin
     or new.gender is distinct from old.gender
   ) then
     raise exception 'Protected identity fields require System Lead approval';
-  end;
+  end if;
   return new;
 end;
 $$;

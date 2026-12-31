@@ -6,6 +6,8 @@ Run with the repository's `code-review` skill over `714b289..HEAD`, the whole im
 
 **1. Dead code that the suite proves. (hard)** `applyReferralAction` in `src/lib/referral-domain.ts` is imported only by its own test. The application's lifecycle runs through `apply_referral_lifecycle_action` in SQL, called from `src/app/referrals/[id]/actions.ts`. Every lifecycle test therefore proves a mirror of the rules, not the rules the application runs. This is why the reopen bug could pass a green suite. Either the action validates through the domain function before calling the RPC, or the module is deleted and the tests move to the SQL layer. Keeping both without a link is the worst of the three.
 
+**0. Three of the four migrations could not be applied at all. (hard, fixed)** Every `if ... then` block was closed with `end;` instead of `end if;`, so `20261231000000` onwards raised `syntax error at or near ";"` at `create function`. The intake RPC, the lifecycle RPC and the review decision therefore never existed in any database that ran these files. Fixed in all three files, and the harness now proves the migrations apply.
+
 **2. Filter string built by interpolation. (hard, fixed)** `src/app/patients/actions.ts` builds a PostgREST `or` filter by interpolating form values: `patient_id.ilike.%${patientId}%,name.ilike.%${name ?? ""}%...`. A comma or a parenthesis in a patient ID or name changes the filter rather than the search term, and an empty name or phone produces `ilike.%%`, which matches every row and leans on `limit 20` to hide it. Fixed: `patientSearchFilter` strips the filter syntax from each value, skips empty fields and is covered by four tests.
 
 **3. Duplicated rules with no test keeping them in step. (judgement call, Duplicated Code / Shotgun Surgery)** The 20-state lifecycle exists in TypeScript and again in SQL. Changing one without the other is a silent divergence, and nothing fails. Covered in ADR 0002 and `docs/verification.md`.
@@ -34,7 +36,7 @@ Standards: 6 findings, the worst being dead code that the test suite proves and 
 
 ## What was fixed in this pass
 
-- The reopen transition returned the referral to `Closed`; it now returns to the target active queue (S20), with a test for both the success and refusal paths.
+- ~~The reopen transition returned the referral to `Closed`~~ **This finding was wrong and is withdrawn.** The database, now that it can be run, shows S20 reopening keeps the referral in `Closed` and creates a review request; the queue moves when a System Lead approves it. The TypeScript mirror originally matched that and my change made it disagree. The mirror is back to the original behaviour, and the database tests now prove both legs: the request is created, and approval moves the referral to the target queue.
 - CI, typecheck and the coding standards the review cites did not exist; all three do now.
 - The patient search filter no longer interpolates form values into a PostgREST expression.
 - The three server actions share one authorization helper, and the patient action now checks `active`.

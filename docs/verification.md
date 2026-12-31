@@ -17,7 +17,9 @@ A seam is the public boundary a test observes behaviour through. This project te
 1. **The domain modules** — `src/lib/referral-domain.ts` and `src/lib/patient-domain.ts`, called as functions. This is where queue transitions, patient matching, phone normalisation and the two agency export shapes are proven (ADR 0003).
 2. **The rendered application shell** — `src/components/app-shell.tsx` rendered to static markup, which proves navigation, role-gated destinations and the signed-in identity without a browser.
 
-Deliberately not seams: server actions (they need a session and a database), page components (they read Supabase), and the SQL functions (they need a Postgres harness). Behaviour that only exists there is listed below as untested, not as covered.
+3. **The database** — `test/db/` runs the real migrations against PGlite, a real Postgres in WebAssembly, and drives the RPC functions as a volunteer, as a System Lead and as an inactive user. This is the seam for anything that spans rows: the lifecycle RPC, the intake RPC, the review decision and the policies.
+
+Deliberately not seams: server actions (they need a Next.js request context) and page components (they read Supabase). Behaviour that only exists there is listed below as untested, not as covered.
 
 ## Lifecycle states (spec: referral-lifecycle-and-queues)
 
@@ -44,7 +46,7 @@ The 20 states are normative. Seven are exercised today.
 | S17 | Quality follow-up requires a next date while care continues | **No test.** |
 | S18 | Emergency transfer requires written clinical justification | **No test.** |
 | S19 | Closure requires a reason; pending services need a written explanation; review is created | `referral-domain.test.ts` — "requires a reason to close a referral with pending services" and "preserves pending services and creates review when closure is explained" |
-| S20 | Reopening requires an active target queue, a reason and a due date, and moves the referral there | `referral-domain.test.ts` — "reopens with a target queue and a newly relevant due date" and "refuses to reopen without a target active queue" |
+| S20 | Reopening requires an active target queue, a reason and a due date, and sends the reopening for System Lead review | `referral-domain.test.ts` — "reopens with a target queue and a newly relevant due date", "refuses to reopen without a target active queue"; `test/db/lifecycle.test.ts` — "reopens a closed referral into the requested active queue and asks for review" and "moves a reopened referral to the target queue when a System Lead approves" |
 
 Also normative and **untested**: queue ordering with emergency ahead of urgent ahead of routine, due-date calculation, and the same-day **Contact Attempt** rule across channels on the Cairo calendar.
 
@@ -107,8 +109,7 @@ Also normative and **untested**: queue ordering with emergency ahead of urgent a
 
 These have no test because nothing in the current setup can exercise them. Each needs a harness before it can be claimed:
 
-- **Postgres functions**: `create_patient_referral`, `apply_referral_lifecycle_action`, `decide_referral_review`, `guard_patient_identity_updates`, `is_active_user`, `is_system_lead`. Needs a Supabase instance or a Postgres test harness, and pgTAP or an equivalent.
-- **Row-level security policies**: every policy in the three migrations. Needs a harness that connects as different users.
+- **Row-level security policies** beyond the ones the lifecycle tests touch. The harness can act as a volunteer, a System Lead, an inactive user or outside RLS, so these are now cheap to add.
 - **Server actions** in `src/app/patients/actions.ts`, `src/app/referrals/[id]/actions.ts`, `src/app/reviews/actions.ts`. Needs a session and a database, or a seam that takes the client as an argument.
 - **Pages and routes** beyond the shell.
 

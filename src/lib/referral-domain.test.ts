@@ -79,8 +79,9 @@ describe("referral lifecycle", () => {
       reason: "Agency confirmed active coordination",
       dueDate: "2027-02-01",
     });
-    expect(result.queue).toBe("Awaiting Patient Notification");
-    expect(result.closureReviewStatus).toBeNull();
+    // The queue only changes when a System Lead approves the reopening.
+    expect(result.queue).toBe("Closed");
+    expect(result.closureReviewStatus).toBe("pending");
   });
 
   it("refuses to reopen without a target active queue", () => {

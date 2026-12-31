@@ -97,8 +97,8 @@ export function applyReferralAction(
       }
       return {
         ...referral,
-        queue: details.targetQueue as WorkQueue,
-        closureReviewStatus: null,
+        queue: referral.queue,
+        closureReviewStatus: "pending",
       };
     }
   }
