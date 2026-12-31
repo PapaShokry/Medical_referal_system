@@ -49,6 +49,12 @@ export default async function LoginPage({
         {params.error === "invalid" && (
           <aside className="notice" role="alert">{t("login.error.invalid")}</aside>
         )}
+        {params.error === "unconfirmed" && (
+          <aside className="notice" role="alert">{t("login.error.unconfirmed")}</aside>
+        )}
+        {params.error === "rate" && (
+          <aside className="notice" role="alert">{t("login.error.rate")}</aside>
+        )}
         {params.error === "missing" && (
           <aside className="notice" role="alert">{t("login.error.missing")}</aside>
         )}
