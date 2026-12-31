@@ -45,7 +45,7 @@ export const messages = {
     "support.queue.Waiting for New Date": "The appointment was missed or cancelled and a new date is needed.",
     "support.queue.Closed": "Nothing is waiting on us.",
 
-    "settings.display": "الاسم الظاهر لبقية المتطوعين",
+    "settings.display": "Name shown to other volunteers",
     "settings.body": "Use the header language control to switch presentation between English and Arabic.",
     "support.title": "Help & Support",
     "support.heading": "Operational support",
@@ -413,7 +413,7 @@ export const messages = {
     "support.queue.Waiting for New Date": "فائت أو ملغى ويحتاج موعداً جديداً.",
     "support.queue.Closed": "لا شيء منتظر من جهتنا.",
 
-    "settings.display": "تفضيلات العرض",
+    "settings.display": "الاسم الظاهر لبقية المتطوعين",
     "settings.body": "استخدم زر اللغة في الأعلى للتبديل بين العربية والإنجليزية.",
     "support.title": "المساعدة والدعم",
     "support.heading": "الدعم التشغيلي",
