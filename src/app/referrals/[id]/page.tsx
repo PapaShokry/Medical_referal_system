@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, formatDate, resolveLocale, translator } from "@/lib/i18n";
 import { applyReferralLifecycleAction } from "./actions";
 
 type ReferralPageProps = {
@@ -14,24 +16,26 @@ export default async function ReferralPage({
 }: ReferralPageProps) {
   const { id } = await params;
   const search = await searchParams;
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const t = translator(locale);
   const configured =
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
   if (!configured) {
     return (
-      <main className="dashboard-page">
+      <div className="dashboard-page">
         <header className="page-heading">
           <div>
-            <p className="eyebrow">Referral workspace</p>
-            <h1>Referral unavailable</h1>
+            <p className="eyebrow">{t("referral.workspace")}</p>
+            <h1>{t("referral.unavailable")}</h1>
           </div>
-          <Link className="secondary-button" href="/">Back to dashboard</Link>
+          <Link className="secondary-button" href="/">{t("nav.dashboard")}</Link>
         </header>
         <aside className="notice" role="status">
-          Configure Supabase to open authorized Referral records.
+          {t("reports.unconfigured")}
         </aside>
-      </main>
+      </div>
     );
   }
 
@@ -86,11 +90,11 @@ export default async function ReferralPage({
     .sort((left, right) => left.appointment_date.localeCompare(right.appointment_date))[0];
 
   return (
-    <main className="dashboard-page">
+    <div className="dashboard-page">
       <header className="page-heading">
         <div>
           <p className="eyebrow">Referral workspace</p>
-          <h1>{patientRow?.name || "Unnamed patient"}</h1>
+          <h1>{patientRow?.name || t("common.unnamedPatient")}</h1>
         </div>
         <Link className="secondary-button" href={`/patients?selectedPatientId=${patientRow?.id ?? ""}`}>
           Open patient profile
@@ -98,16 +102,16 @@ export default async function ReferralPage({
       </header>
       <section className="dashboard-panels">
         <article className="panel recent-panel">
-          <div className="panel-heading"><h2>Referral details</h2></div>
+          <div className="panel-heading"><h2>{t("referral.details")}</h2></div>
           <dl className="referral-details">
-            <div><dt>Patient ID</dt><dd>{patientRow?.patient_id ?? "-"}</dd></div>
-            <div><dt>Queue</dt><dd>{referral.queue}</dd></div>
-            <div><dt>Priority</dt><dd>{referral.severity}</dd></div>
-            <div><dt>Due date</dt><dd>{referral.due_at ?? "Not set"}</dd></div>
+            <div><dt>{t("referral.patientId")}</dt><dd>{patientRow?.patient_id ?? "-"}</dd></div>
+            <div><dt>{t("referral.queue")}</dt><dd>{t(`queue.${referral.queue}` as never)}</dd></div>
+            <div><dt>{t("referral.priority")}</dt><dd>{t(`severity.${referral.severity}` as never)}</dd></div>
+            <div><dt>{t("referral.dueDate")}</dt><dd dir="ltr">{referral.due_at ? formatDate(locale, referral.due_at) : t("referral.notSet")}</dd></div>
           </dl>
         </article>
         <article className="panel analytics-panel">
-          <div className="panel-heading"><h2>Intake snapshot</h2></div>
+          <div className="panel-heading"><h2>{t("referral.snapshot")}</h2></div>
           <pre className="intake-snapshot">{JSON.stringify(referral.intake_snapshot, null, 2)}</pre>
         </article>
       </section>
@@ -116,42 +120,42 @@ export default async function ReferralPage({
 
       <section className="dashboard-panels">
         <article className="panel recent-panel">
-          <div className="panel-heading"><h2>Approved lifecycle actions</h2></div>
+          <div className="panel-heading"><h2>{t("referral.actions")}</h2></div>
           <form action={applyReferralLifecycleAction.bind(null, id)} className="intake-form">
             <label>
               Action
               <select name="action" defaultValue="confirm_dispatch">
-                <option value="confirm_dispatch">Confirm dispatch</option>
-                <option value="commit_booking">Commit booking</option>
-                <option value="postpone">Record postponement</option>
-                <option value="close">Close referral</option>
-                <option value="reopen">Request reopening</option>
+                <option value="confirm_dispatch">{t("referral.action.confirm_dispatch")}</option>
+                <option value="commit_booking">{t("referral.action.commit_booking")}</option>
+                <option value="postpone">{t("referral.action.postpone")}</option>
+                <option value="close">{t("referral.action.close")}</option>
+                <option value="reopen">{t("referral.action.reopen")}</option>
               </select>
             </label>
-            <label>Hospital<input name="hospital" /></label>
-            <label>Appointment date<input name="appointment_date" type="date" /></label>
-            <label>New postponement date<input name="new_date" type="date" /></label>
-            <label>Closure or reopening reason<textarea name="reason" rows={3} /></label>
+            <label>{t("referral.hospital")}<input name="hospital" /></label>
+            <label>{t("referral.appointment")}<input name="appointment_date" type="date" /></label>
+            <label>{t("referral.postponeDate")}<input name="new_date" type="date" /></label>
+            <label>{t("referral.reason")}<textarea name="reason" rows={3} /></label>
             <label>
               Reopening target queue
               <select name="target_queue" defaultValue="">
-                <option value="">Select a queue</option>
-                <option>Ready to Send</option>
-                <option>Awaiting Booking</option>
-                <option>Awaiting Patient Notification</option>
-                <option>Appointment Reminders</option>
-                <option>Follow-Up</option>
-                <option>Waiting for New Date</option>
+                <option value="">{t("referral.selectQueue")}</option>
+                <option value="Ready to Send">{t("queue.Ready to Send")}</option>
+                <option value="Awaiting Booking">{t("queue.Awaiting Booking")}</option>
+                <option value="Awaiting Patient Notification">{t("queue.Awaiting Patient Notification")}</option>
+                <option value="Appointment Reminders">{t("queue.Appointment Reminders")}</option>
+                <option value="Follow-Up">{t("queue.Follow-Up")}</option>
+                <option value="Waiting for New Date">{t("queue.Waiting for New Date")}</option>
               </select>
             </label>
-            <label>New due date<input name="due_date" type="date" /></label>
-            <button type="submit">Apply action</button>
+            <label>{t("referral.newDue")}<input name="due_date" type="date" /></label>
+            <button type="submit">{t("referral.apply")}</button>
           </form>
         </article>
 
         <article className="panel analytics-panel">
-          <div className="panel-heading"><h2>Bookings and requested services</h2></div>
-          <h3>Bookings</h3>
+          <div className="panel-heading"><h2>{t("referral.bookings")}</h2></div>
+          <h3>{t("referral.bookingList")}</h3>
           {bookings.length ? (
             <div className="patient-list">
               {bookings.map((booking) => (
@@ -164,8 +168,8 @@ export default async function ReferralPage({
                 </div>
               ))}
             </div>
-          ) : <p className="muted">No bookings recorded.</p>}
-          <h3>Requested services</h3>
+          ) : <p className="muted">{t("referral.noBookings")}</p>}
+          <h3>{t("referral.services")}</h3>
           {requestedServices.length ? (
             <div className="patient-list">
               {requestedServices.map((service) => (
@@ -180,7 +184,7 @@ export default async function ReferralPage({
       </section>
 
       <section className="panel" style={{ margin: "0 28px 48px", padding: "18px" }}>
-        <div className="panel-heading"><h2>Referral audit history</h2></div>
+        <div className="panel-heading"><h2>{t("referral.audit")}</h2></div>
         {(auditEvents ?? []).length ? (
           <div className="patient-list">
             {(auditEvents ?? []).map((event) => (
@@ -197,8 +201,8 @@ export default async function ReferralPage({
               </div>
             ))}
           </div>
-        ) : <p className="muted">No audit events recorded.</p>}
+        ) : <p className="muted">{t("referral.noAudit")}</p>}
       </section>
-    </main>
+    </div>
   );
 }

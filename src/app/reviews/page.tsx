@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, resolveLocale, translator } from "@/lib/i18n";
 import { decideReferralReview } from "./actions";
 
 type ReviewsPageProps = {
@@ -8,22 +10,24 @@ type ReviewsPageProps = {
 
 export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
   const search = await searchParams;
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const t = translator(locale);
   const configured =
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
   if (!configured) {
     return (
-      <main>
+      <div>
         <header className="topbar">
           <div>
             <p className="eyebrow">ERC Referral Coordination</p>
-            <h1>System Lead reviews</h1>
+            <h1>{t("reviews.title")}</h1>
           </div>
-          <Link className="topbar-link" href="/">Work queues</Link>
+          <Link className="topbar-link" href="/">{t("patients.workQueues")}</Link>
         </header>
-        <aside className="notice" role="status">Configure Supabase to open review requests.</aside>
-      </main>
+        <aside className="notice" role="status">{t("reviews.unconfigured")}</aside>
+      </div>
     );
   }
 
@@ -44,9 +48,9 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
   if (user && (profile?.role !== "system_lead" || !profile.active)) {
     return (
       <div>
-        <header className="topbar"><h1>System Lead reviews</h1></header>
+        <header className="topbar"><h1>{t("reviews.title")}</h1></header>
         <aside className="notice" role="alert">
-          This review queue is limited to System Leads.
+          {t("reviews.restricted")}
         </aside>
       </div>
     );
@@ -54,10 +58,10 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
 
   if (!user) {
     return (
-      <main>
-        <header className="topbar"><h1>System Lead reviews</h1></header>
-        <aside className="notice" role="alert">Sign-in required.</aside>
-      </main>
+      <div>
+        <header className="topbar"><h1>{t("reviews.title")}</h1></header>
+        <aside className="notice" role="alert">{t("reviews.signin")}</aside>
+      </div>
     );
   }
 
@@ -68,10 +72,10 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
     .maybeSingle();
   if (appUser?.role !== "system_lead" || !appUser.active) {
     return (
-      <main>
-        <header className="topbar"><h1>System Lead reviews</h1></header>
+      <div>
+        <header className="topbar"><h1>{t("reviews.title")}</h1></header>
         <aside className="notice" role="alert">System Lead authorization required.</aside>
-      </main>
+      </div>
     );
   }
 
@@ -88,13 +92,13 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
     .limit(20);
 
   return (
-    <main>
+    <div>
       <header className="topbar">
         <div>
           <p className="eyebrow">ERC Referral Coordination</p>
-          <h1>System Lead reviews</h1>
+          <h1>{t("reviews.title")}</h1>
         </div>
-        <Link className="topbar-link" href="/">Work queues</Link>
+        <Link className="topbar-link" href="/">{t("patients.workQueues")}</Link>
       </header>
 
       {error && <aside className="notice" role="alert">{error.message}</aside>}
@@ -102,7 +106,7 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
       {search.updated && <aside className="success" role="status">Review decision saved.</aside>}
 
       <section className="panel">
-        <h2>Pending decisions</h2>
+        <h2>{t("reviews.pending")}</h2>
         <div className="patient-list">
           {(reviews ?? []).map((review) => (
             <article className="patient-row" key={review.id}>
@@ -119,21 +123,21 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
                 <label>
                   Decision
                   <select name="decision" defaultValue="approved">
-                    <option value="approved">Approve</option>
-                    <option value="rejected">Reject</option>
+                    <option value="approved">{t("reviews.approve")}</option>
+                    <option value="rejected">{t("reviews.reject")}</option>
                   </select>
                 </label>
-                <label>Decision reason<textarea name="reason" rows={2} /></label>
-                <button type="submit">Save decision</button>
+                <label>{t("reviews.reason")}<textarea name="reason" rows={2} /></label>
+                <button type="submit">{t("reviews.save")}</button>
               </form>
             </article>
           ))}
-          {(reviews ?? []).length === 0 && <p className="muted">No pending review requests.</p>}
+          {(reviews ?? []).length === 0 && <p className="muted">{t("reviews.none")}</p>}
         </div>
       </section>
 
       <section className="panel">
-        <h2>Recent decisions</h2>
+        <h2>{t("reviews.recent")}</h2>
         <div className="patient-list">
           {(decisionHistory ?? []).map((review) => (
             <article className="patient-row" key={review.id}>
@@ -148,6 +152,6 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
           {(decisionHistory ?? []).length === 0 && <p className="muted">No review decisions recorded.</p>}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

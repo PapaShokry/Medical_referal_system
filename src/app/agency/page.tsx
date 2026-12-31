@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, resolveLocale, translator } from "@/lib/i18n";
 
 const referrals = [
   {
@@ -35,13 +37,15 @@ const referrals = [
   },
 ] as const;
 
-export default function AgencyPage() {
+export default async function AgencyPage() {
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const t = translator(locale);
   return (
-    <main>
+    <div>
       <header className="topbar">
         <div>
           <p className="eyebrow">ERC Referral Coordination</p>
-          <h1>Agency exchange</h1>
+          <h1>{t("agency.title")}</h1>
         </div>
         <Link className="topbar-link" href="/">Work queues</Link>
       </header>
@@ -53,16 +57,16 @@ export default function AgencyPage() {
 
       <section className="intake-grid">
         <article className="panel">
-          <h2>Dispatch preview</h2>
+          <h2>{t("agency.dispatch")}</h2>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Patient</th>
-                  <th>Patient ID</th>
-                  <th>Service</th>
-                  <th>Severity</th>
-                  <th>Completeness</th>
+                  <th>{t("table.patient")}</th>
+                  <th>{t("table.patientId")}</th>
+                  <th>{t("agency.service")}</th>
+                  <th>{t("table.priority")}</th>
+                  <th>{t("agency.completeness")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -79,9 +83,9 @@ export default function AgencyPage() {
             </table>
           </div>
           <div className="actions">
-            <button type="button" disabled>Download 14-column CSV</button>
-            <button type="button" disabled>Copy 10-column table</button>
-            <button type="button" disabled>Confirm dispatch</button>
+            <button type="button" disabled>{t("agency.download")}</button>
+            <button type="button" disabled>{t("agency.copy")}</button>
+            <button type="button" disabled>{t("agency.confirm")}</button>
           </div>
           <p className="muted">
             Persistence and environment-backed dispatch confirmation are available
@@ -90,7 +94,7 @@ export default function AgencyPage() {
         </article>
 
         <article className="panel">
-          <h2>Booking import</h2>
+          <h2>{t("agency.import")}</h2>
           <form className="intake-form">
             <label>
               Patient ID
@@ -104,10 +108,10 @@ export default function AgencyPage() {
               Appointment date
               <input name="appointmentDate" type="date" />
             </label>
-            <button type="button" disabled>Preview import</button>
+            <button type="button" disabled>{t("agency.previewImport")}</button>
           </form>
         </article>
       </section>
-    </main>
+    </div>
   );
 }

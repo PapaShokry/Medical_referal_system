@@ -1,8 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/page-header";
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, resolveLocale, translator } from "@/lib/i18n";
 import type { WorkQueue } from "@/lib/referral-domain";
 
 export default async function ReportsPage() {
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const t = translator(locale);
   const configured =
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
@@ -30,38 +34,37 @@ export default async function ReportsPage() {
   }
 
   return (
-    <main>
-      <PageHeader eyebrow="Healthcare operations" title="Reports & Analytics" />
+    <div>
+      <PageHeader eyebrow={t("dash.eyebrow")} title={t("reports.title")} />
       <section className="intake-grid">
         <article className="panel">
-          <h2>Operational reporting</h2>
+          <h2>{t("reports.heading")}</h2>
           {!configured ? (
             <p className="muted" role="status">
-              Connect Supabase to display authorized referral totals.
+              {t("reports.unconfigured")}
             </p>
           ) : dataError ? (
             <p className="notice" role="alert">
-              Referral totals are unavailable. Check your authorization and
-              Supabase connection.
+              {t("reports.error")}
             </p>
           ) : (
             <dl className="referral-details">
               <div>
-                <dt>Total referrals</dt>
+                <dt>{t("reports.total")}</dt>
                 <dd>{totals.referrals}</dd>
               </div>
               <div>
-                <dt>Completed referrals</dt>
+                <dt>{t("reports.completed")}</dt>
                 <dd>{totals.completed}</dd>
               </div>
               <div>
-                <dt>Pending referrals</dt>
+                <dt>{t("reports.pending")}</dt>
                 <dd>{totals.pending}</dd>
               </div>
             </dl>
           )}
         </article>
       </section>
-    </main>
+    </div>
   );
 }

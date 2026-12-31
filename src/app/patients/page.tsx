@@ -126,9 +126,9 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
             <label>
               {t("patients.severity")}
               <select name="severity" defaultValue="Routine">
-                <option>Emergency</option>
-                <option>Urgent</option>
-                <option>Routine</option>
+                <option value="Emergency">{t("severity.Emergency")}</option>
+                <option value="Urgent">{t("severity.Urgent")}</option>
+                <option value="Routine">{t("severity.Routine")}</option>
               </select>
             </label>
             <label>

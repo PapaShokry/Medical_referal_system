@@ -1,18 +1,19 @@
 import { PageHeader } from "@/components/page-header";
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, resolveLocale, translator } from "@/lib/i18n";
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const t = translator(locale);
   return (
-    <main>
-      <PageHeader eyebrow="Healthcare operations" title="Settings" />
+    <div>
+      <PageHeader eyebrow={t("dash.eyebrow")} title={t("settings.title")} />
       <section className="intake-grid">
         <article className="panel">
-          <h2>Display preferences</h2>
-          <p className="muted">
-            Use the header language control to switch presentation between English
-            and Arabic.
-          </p>
+          <h2>{t("settings.display")}</h2>
+          <p className="muted">{t("settings.body")}</p>
         </article>
       </section>
-    </main>
+    </div>
   );
 }

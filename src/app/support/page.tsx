@@ -1,18 +1,19 @@
 import { PageHeader } from "@/components/page-header";
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, resolveLocale, translator } from "@/lib/i18n";
 
-export default function SupportPage() {
+export default async function SupportPage() {
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const t = translator(locale);
   return (
-    <main>
-      <PageHeader eyebrow="Healthcare operations" title="Help & Support" />
+    <div>
+      <PageHeader eyebrow={t("dash.eyebrow")} title={t("support.title")} />
       <section className="intake-grid">
         <article className="panel">
-          <h2>Operational support</h2>
-          <p className="muted">
-            Contact the System Lead for account access, review decisions, or
-            protected operational records.
-          </p>
+          <h2>{t("support.heading")}</h2>
+          <p className="muted">{t("support.body")}</p>
         </article>
       </section>
-    </main>
+    </div>
   );
 }

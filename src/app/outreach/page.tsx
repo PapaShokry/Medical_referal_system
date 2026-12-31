@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, resolveLocale, translator } from "@/lib/i18n";
 
 const attempts = [
   {
@@ -17,15 +19,17 @@ const attempts = [
   },
 ] as const;
 
-export default function OutreachPage() {
+export default async function OutreachPage() {
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const t = translator(locale);
   return (
-    <main>
+    <div>
       <header className="topbar">
         <div>
-          <p className="eyebrow">ERC Referral Coordination</p>
-          <h1>Outreach and follow-up</h1>
+          <p className="eyebrow">{t("patients.eyebrow")}</p>
+          <h1>{t("outreach.title")}</h1>
         </div>
-        <Link className="topbar-link" href="/">Work queues</Link>
+        <Link className="topbar-link" href="/">{t("patients.workQueues")}</Link>
       </header>
 
       <aside className="notice" role="status">
@@ -35,21 +39,21 @@ export default function OutreachPage() {
 
       <section className="intake-grid">
         <article className="panel">
-          <h2>Shared contact lock</h2>
+          <h2>{t("outreach.lock")}</h2>
           <p>
-            <strong>Synthetic Patient B</strong> is linked to an active
+            <strong>Synthetic Patient B</strong> {t("outreach.lockBody")}
             volunteer contact workflow.
           </p>
           <div className="status-row">
             <span className="status-ready">Locked</span>
-            <span>Started 10:05 Africa/Cairo</span>
+            <span>{t("outreach.lockStarted")}</span>
           </div>
-          <button type="button" disabled>Record phone attempt</button>
-          <button type="button" disabled>Open WhatsApp link</button>
+          <button type="button" disabled>{t("outreach.record")}</button>
+          <button type="button" disabled>{t("outreach.whatsapp")}</button>
         </article>
 
         <article className="panel">
-          <h2>Recent attempts</h2>
+          <h2>{t("outreach.recent")}</h2>
           <div className="patient-list">
             {attempts.map((attempt) => (
               <article className="patient-row" key={attempt.patientId}>
@@ -62,6 +66,6 @@ export default function OutreachPage() {
           </div>
         </article>
       </section>
-    </main>
+    </div>
   );
 }
