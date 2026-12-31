@@ -16,6 +16,19 @@ Run against the live deployment and the real database, signed in through the new
 
 Both synthetic accounts and every row they produced were deleted afterwards; the database is back to schema with zero rows.
 
+## Rendered language and width pass, 31 December 2026
+
+Signed in against the live deployment, every route was loaded at **1440, 1024, 768 and 390** wide in **Arabic (RTL)** and checked for horizontal overflow and for the correct `dir` and `lang`. All eight routes returned 200 at all four widths with no horizontal overflow; the same was then done in English (LTR) at 390 and 1440.
+
+Two defects were found and fixed in this pass:
+
+- Below 768px the header squeezed the search field to zero width, so it disappeared between the language, notification and menu controls. It now wraps onto its own full-width row.
+- The sign-in page rendered inside the application shell, so a signed-out visitor saw the sidebar and a greeting. A visitor with no session now gets the bare page.
+
+## Placeholder routes
+
+`/agency`, `/outreach`, `/settings` and `/support` are static mockups: they query nothing. Outreach shows a hard-coded patient with a fixed timestamp and disabled buttons; agency has no export or booking import wired. They are named here so that "every route renders" is not mistaken for "every route works".
+
 ## How verification runs
 
 ```bash
