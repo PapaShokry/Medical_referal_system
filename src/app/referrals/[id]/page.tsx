@@ -93,11 +93,11 @@ export default async function ReferralPage({
     <div className="dashboard-page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">Referral workspace</p>
+          <p className="eyebrow">{t("referral.workspace")}</p>
           <h1>{patientRow?.name || t("common.unnamedPatient")}</h1>
         </div>
         <Link className="secondary-button" href={`/patients?selectedPatientId=${patientRow?.id ?? ""}`}>
-          Open patient profile
+          {t("referral.openProfile")}
         </Link>
       </header>
       <section className="dashboard-panels">
@@ -116,14 +116,14 @@ export default async function ReferralPage({
         </article>
       </section>
       {search.error && <aside className="notice" role="alert">{search.error}</aside>}
-      {search.updated && <aside className="success" role="status">Referral updated.</aside>}
+      {search.updated && <aside className="success" role="status">{t("referral.updated")}</aside>}
 
       <section className="dashboard-panels">
         <article className="panel recent-panel">
           <div className="panel-heading"><h2>{t("referral.actions")}</h2></div>
           <form action={applyReferralLifecycleAction.bind(null, id)} className="intake-form">
             <label>
-              Action
+              {t("referral.actionLabel")}
               <select name="action" defaultValue="confirm_dispatch">
                 <option value="confirm_dispatch">{t("referral.action.confirm_dispatch")}</option>
                 <option value="commit_booking">{t("referral.action.commit_booking")}</option>
@@ -137,7 +137,7 @@ export default async function ReferralPage({
             <label>{t("referral.postponeDate")}<input name="new_date" type="date" /></label>
             <label>{t("referral.reason")}<textarea name="reason" rows={3} /></label>
             <label>
-              Reopening target queue
+              {t("referral.targetQueue")}
               <select name="target_queue" defaultValue="">
                 <option value="">{t("referral.selectQueue")}</option>
                 <option value="Ready to Send">{t("queue.Ready to Send")}</option>
@@ -161,9 +161,9 @@ export default async function ReferralPage({
               {bookings.map((booking) => (
                 <div className="patient-row" key={booking.id}>
                   <strong>{booking.hospital}</strong>
-                  <span>{booking.appointment_date} (revision {booking.revision})</span>
+                  <span>{booking.appointment_date} ({t("referral.revision")} {booking.revision})</span>
                   {earliestPendingBooking?.id === booking.id && (
-                    <span className="status-ready">Earliest pending booking</span>
+                    <span className="status-ready">{t("referral.earliestBooking")}</span>
                   )}
                 </div>
               ))}
@@ -175,11 +175,11 @@ export default async function ReferralPage({
               {requestedServices.map((service) => (
                 <div className="patient-row" key={service.id}>
                   <strong>{service.name}</strong>
-                  <span>{service.pending ? "Pending" : service.outcome || "Completed"}</span>
+                  <span>{service.pending ? t("referral.servicePending") : service.outcome || t("referral.serviceCompleted")}</span>
                 </div>
               ))}
             </div>
-          ) : <p className="muted">No requested services recorded.</p>}
+          ) : <p className="muted">{t("referral.noServices")}</p>}
         </article>
       </section>
 
@@ -193,10 +193,10 @@ export default async function ReferralPage({
                 <span>{new Date(event.created_at).toLocaleString()}</span>
                 {event.reason && <span>{event.reason}</span>}
                 {event.previous_value != null && (
-                  <span>Before: {JSON.stringify(event.previous_value)}</span>
+                  <span>{t("referral.before")}: {JSON.stringify(event.previous_value)}</span>
                 )}
                 {event.new_value != null && (
-                  <span>After: {JSON.stringify(event.new_value)}</span>
+                  <span>{t("referral.after")}: {JSON.stringify(event.new_value)}</span>
                 )}
               </div>
             ))}
