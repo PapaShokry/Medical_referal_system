@@ -283,6 +283,15 @@ table { width: 100%; border-collapse: collapse; }
 th { height: 42px; background: var(--surface-subtle); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 th, td { padding: 9px 12px; border-top: 1px solid var(--line); text-align: left; font-size: 12px; }
 tbody tr:hover { background: var(--surface-raised); }
+
+/* Between 900px and 1100px the referral table is still a table, but the
+   English headers need 813px in a panel that offers 728px, so the last column
+   sat outside it and the panel scrolled sideways. Tighter cell padding buys
+   that back without dropping a laptop down to the card layout. */
+@media (max-width: 1100px) {
+  th, td { padding-inline: 8px; }
+  th { letter-spacing: .02em; }
+}
 .table-patient { display: flex; align-items: center; gap: 8px; }
 .table-patient a { font-weight: 750; text-decoration: none; }
 .priority { display: inline-flex; border-radius: 999px; padding: 5px 8px; font-size: 10px; font-weight: 800; }
