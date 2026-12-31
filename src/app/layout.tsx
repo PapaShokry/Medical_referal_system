@@ -29,11 +29,13 @@ export default async function RootLayout({
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
   let hasAccess = true;
+  let signedIn = false;
   if (configured) {
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
+    signedIn = Boolean(user);
     if (user && !user.is_anonymous) {
       const { data: profile } = await supabase
         .from("application_users")
@@ -51,6 +53,15 @@ export default async function RootLayout({
       if (data?.role === "system_lead") role = "system_lead";
       if (data?.display_name) displayName = data.display_name;
     }
+  }
+
+  // The sign-in page is the one screen that must not sit inside the shell.
+  if (!signedIn) {
+    return (
+      <html lang={locale} dir={direction(locale)}>
+        <body>{children}</body>
+      </html>
+    );
   }
 
   if (!hasAccess) {
