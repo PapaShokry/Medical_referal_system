@@ -1,5 +1,57 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
+
+const SUMMARY_ICONS: Record<string, ReactNode> = {
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
+      <path d="M16.5 11.2a2.6 2.6 0 1 0 0-5.2" />
+      <path d="M17 14.4c2.2.5 3.7 2.3 3.7 4.6" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.2" />
+      <path d="M12 7.6v4.8l3.2 1.9" />
+    </>
+  ),
+  chart: (
+    <>
+      <path d="M4 19.5h16" />
+      <path d="M7.5 19.5v-6" />
+      <path d="M12 19.5V8" />
+      <path d="M16.5 19.5v-4" />
+    </>
+  ),
+  alert: (
+    <>
+      <path d="M12 4.8 3.8 19h16.4L12 4.8Z" />
+      <path d="M12 10v4" />
+      <path d="M12 16.6h.01" />
+    </>
+  ),
+};
+
+function SummaryIcon({ name }: { name: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {SUMMARY_ICONS[name] ?? SUMMARY_ICONS.chart}
+    </svg>
+  );
+}
 
 type HomeProps = {
   searchParams: Promise<{ query?: string }>;
@@ -115,7 +167,7 @@ export default async function Home({ searchParams }: HomeProps) {
         {cards.map((card) => (
           <article className="summary-card" key={card.label}>
             <div className={`summary-icon ${card.icon}`} aria-hidden="true">
-              {card.icon === "users" ? "U" : card.icon === "clock" ? "T" : card.icon === "alert" ? "!" : "R"}
+              <SummaryIcon name={card.icon} />
             </div>
             <div>
               <span className="summary-label">{card.label}</span>
@@ -129,7 +181,7 @@ export default async function Home({ searchParams }: HomeProps) {
         <article className="panel recent-panel">
           <div className="panel-heading">
             <h2>Recent Patient Referrals</h2>
-            <Link href="/patients">+ New Referral</Link>
+            <Link href="/?view=referrals">View all</Link>
           </div>
           <div className="recent-list">
             {filteredReferrals.map((referral) => {
@@ -150,7 +202,9 @@ export default async function Home({ searchParams }: HomeProps) {
               );
             })}
             {filteredReferrals.length === 0 && (
-              <p className="empty-state">No recent referrals are available.</p>
+              <p className="empty-state">
+                No referrals yet. A referral appears here once a patient&apos;s report is entered.
+              </p>
             )}
           </div>
         </article>
@@ -166,7 +220,10 @@ export default async function Home({ searchParams }: HomeProps) {
               role="img"
               aria-label={`${totals.referrals} total referrals`}
               style={{
-                background: `conic-gradient(var(--blue) 0 ${completedPercent}%, var(--red-700) ${completedPercent}% 100%)`,
+                background:
+                  totals.referrals === 0
+                    ? "var(--line)"
+                    : `conic-gradient(var(--blue) 0 ${completedPercent}%, var(--red-700) ${completedPercent}% 100%)`,
               }}
             >
               <div>

@@ -365,3 +365,15 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   .donut { width: 130px; height: 130px; }
   .donut::after { width: 86px; height: 86px; }
 }
+
+/* Mobile: the greeting yields its space to the search field. */
+@media (max-width: 767px) {
+  .header-greeting { display: none; }
+  .global-search { flex: 1 1 auto; min-width: 0; }
+  .global-search input { width: 100%; min-width: 0; }
+  .summary-icon { flex: 0 0 auto; }
+}
+
+@media (max-width: 420px) {
+  .page-heading { flex-wrap: wrap; gap: 12px; }
+}
