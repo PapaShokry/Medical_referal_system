@@ -1,5 +1,16 @@
 export const REFERRAL_SEVERITIES = ["Emergency", "Urgent", "Routine"] as const;
 
+/** The lifecycle stages, in the order a referral passes through them. */
+export const QUEUES = [
+  "Ready to Send",
+  "Awaiting Booking",
+  "Awaiting Patient Notification",
+  "Appointment Reminders",
+  "Follow-Up",
+  "Waiting for New Date",
+  "Closed",
+] as const;
+
 export type ReferralSeverity = (typeof REFERRAL_SEVERITIES)[number];
 
 export function isReferralSeverity(value: string): value is ReferralSeverity {
