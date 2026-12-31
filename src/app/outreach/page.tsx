@@ -33,14 +33,23 @@ export default async function OutreachPage({ searchParams }: OutreachPageProps) 
 
   const rows = referralRows ?? [];
   const referralIds = rows.map((row) => row.id as string);
-  /** PostgREST hands a joined row back as an array even when it is one patient. */
-  const patientOf = (row: (typeof rows)[number]) =>
-    (row.patients as unknown as Array<{
-      id: string;
-      patient_id: string;
-      name: string | null;
-      phone: string | null;
-    }> | null)?.[0] ?? null;
+  /**
+   * A referral points at one patient, so PostgREST hands that join back as an
+   * object; the one-to-many joins (bookings, services) come back as arrays.
+   * Both shapes are handled here because getting it wrong leaves a blank card
+   * that still looks like a patient.
+   */
+  type PatientJoin = {
+    id: string;
+    patient_id: string;
+    name: string | null;
+    phone: string | null;
+  };
+  const patientOf = (row: (typeof rows)[number]): PatientJoin | null => {
+    const joined = row.patients as unknown;
+    if (Array.isArray(joined)) return (joined[0] as PatientJoin) ?? null;
+    return (joined as PatientJoin | null) ?? null;
+  };
   const patientIdByReferral = new Map(rows.map((row) => [row.id as string, patientOf(row)?.id ?? ""]));
   const patientIds = [...patientIdByReferral.values()].filter(Boolean);
 
