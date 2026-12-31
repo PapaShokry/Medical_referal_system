@@ -90,6 +90,13 @@ export default async function ReferralPage({
     )
     .sort((left, right) => left.appointment_date.localeCompare(right.appointment_date))[0];
 
+  /** The stored origin is a machine word; the screen shows what it means. */
+  const sourceLabel = (value: string) => {
+    const key = `referral.source.${value}`;
+    const label = t(key as never) as unknown as string;
+    return label === key ? value : label;
+  };
+
   return (
     <div className="dashboard-page">
       <header className="page-heading">
@@ -121,7 +128,7 @@ export default async function ReferralPage({
             {snapshotLines(referral.intake_snapshot).map((line) => (
               <div key={line.key}>
                 <dt>{t(line.key as never)}</dt>
-                <dd>{line.value}</dd>
+                <dd>{line.key === "referral.snap.source" ? sourceLabel(line.value) : line.value}</dd>
               </div>
             ))}
           </dl>
