@@ -14,18 +14,21 @@ App shell: sidebar navigation, then a filter and search bar, a status strip of q
 
 Every pair below is measured, not chosen by eye. AA requires 4.5:1 for body text and 3:1 for large text and interface borders.
 
+The brand colour is the Egyptian Red Crescent red. The design-intelligence search offered a cyan and health-green palette; it was rejected as the primary because this product carries the ERC's identity, and an operations tool that looks like a different organisation is a worse outcome than a less fashionable palette. The search's accessibility rules are adopted in full, and every pair below is measured.
+
 | Token | Value | On | Ratio | Use |
 | --- | --- | --- | --- | --- |
-| `--color-primary` | `#0E7490` | `#FFFFFF` | 5.36:1 | Primary actions, active navigation, focus ring |
-| `--color-primary-strong` | `#155E75` | `#ECFEFF` | 6.99:1 | Selected row, active tab background |
-| `--color-ink` | `#0F172A` | `#F8FAFC` | 17.06:1 | Body text |
-| `--color-muted` | `#475569` | `#F8FAFC` | 7.24:1 | Secondary text, table metadata |
-| `--color-surface` | `#FFFFFF` | `#F8FAFC` | 1.06:1 | Cards and panels against the page |
-| `--color-page` | `#F8FAFC` | — | — | Page background |
-| `--color-border` | `#CBD5E1` | `#F8FAFC` | 1.4:1 | Dividers only, never a lone affordance |
-| `--color-accent` | `#0F766E` | `#FFFFFF` | 5.47:1 | Confirmed and completed states |
-| `--color-danger` | `#B91C1C` | `#FFFFFF` | 6.47:1 | Destructive actions, refusals, overdue |
-| `--color-warning` | `#92400E` | `#FFFBEB` | 8.6:1 | Due today, waiting for a new date |
+| `--red-700` | `#9e1d2b` | `#FFFFFF` | 7.88:1 | Primary actions, active navigation, focus ring |
+| `--red-900` | `#68131d` | `#FFFFFF` | 12.36:1 | Sidebar ground, headings on tint |
+| `--ink` | `#20242a` | `#f7f7f8` | 14.56:1 | Body text |
+| `--muted` | `#565d6b` | `#f7f7f8` | 6.18:1 | Secondary text, table metadata |
+| `--canvas` | `#f7f7f8` | — | — | Page background |
+| `--line` | `#e8e9ec` | `#ffffff` | 1.1:1 | Dividers only, never a lone affordance |
+| `--green` | `#256b4e` | `#FFFFFF` | 6.38:1 | Confirmed and completed states |
+| `--amber` | `#8a5a0f` | `#FFFFFF` | 5.92:1 | Due today, waiting for a new date |
+| `--blue` | `#3e67a8` | `#FFFFFF` | 5.66:1 | Informational, appointments |
+
+Three colours in the original palette failed AA for text and were darkened in the same pass: `--muted` #747984 measured 4.08:1, `--green` #2f8a67 measured 4.24:1 and `--amber` #b87916 measured 3.63:1.
 
 Emergency, urgent and routine severities are never distinguished by colour alone. Each carries its word, and the emergency row also carries a left rule in `--color-danger`.
 
