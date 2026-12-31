@@ -21,7 +21,7 @@ Deliberately not seams: server actions (they need a session and a database), pag
 
 ## Lifecycle states (spec: referral-lifecycle-and-queues)
 
-The 20 states are normative. Six are exercised today.
+The 20 states are normative. Seven are exercised today.
 
 | State | Requirement | Proven by |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ The 20 states are normative. Six are exercised today.
 | S03 | External agency intake enters Awaiting Patient Notification | **No test.** |
 | S04 | Export generation keeps the referral in Ready to Send | `referral-domain.test.ts` — "keeps export in Ready to Send until dispatch is confirmed" |
 | S05 | Only confirmed dispatch advances to Awaiting Booking | `referral-domain.test.ts` — "does not confirm dispatch for a referral outside Ready to Send" (refusal side) and the S04 test (success side) |
-| S06 | Committing a booking enters Awaiting Patient Notification | Covered as a refusal only: "rejects lifecycle actions outside their source queue" |
+| S06 | Committing a booking enters Awaiting Patient Notification | `referral-domain.test.ts` — "commits a booking from Awaiting Booking into Awaiting Patient Notification", plus the refusal in "rejects lifecycle actions outside their source queue" |
 | S07 | Opening a `wa.me` link does not change state | Phone normalisation is tested ("normalizes Egyptian mobile numbers for wa.me"); the no-state-change rule is **not** tested. |
 | S08 | Marking WhatsApp sent records confirmation and cues the next Cairo day | **No test.** |
 | S09 | Failed attempt records channel, outcome, retry date and stays due | **No test.** |
