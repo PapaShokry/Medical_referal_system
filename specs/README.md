@@ -18,6 +18,7 @@ This package turns the source draft and resolved product decisions into implemen
 - [Agency exchange](features/agency-exchange.md)
 - [Outreach and follow-up](features/outreach-and-follow-up.md)
 - [Supervision, localization, and reporting](features/supervision-localization-reporting.md)
+- [UI transformation and healthcare operations shell](features/ui-transformation.md)
 
 ## Source and decision basis
 
