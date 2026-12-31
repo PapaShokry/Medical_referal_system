@@ -88,6 +88,32 @@ describe("referral lifecycle", () => {
     })).toThrow("A target active queue is required");
   });
 
+  it("commits a booking from Awaiting Booking into Awaiting Patient Notification", () => {
+    const referral: Referral = {
+      id: "ref-1",
+      queue: "Awaiting Booking",
+      pendingServices: [],
+      closureReviewStatus: null,
+    };
+    const result = applyReferralAction(referral, "commit_booking", {
+      hospital: "Synthetic Hospital",
+      appointmentDate: "2027-01-10",
+    });
+    expect(result.queue).toBe("Awaiting Patient Notification");
+  });
+
+  it("leaves the referral it was given unchanged", () => {
+    const referral: Referral = {
+      id: "ref-1",
+      queue: "Appointment Reminders",
+      pendingServices: ["MRI"],
+      closureReviewStatus: null,
+    };
+    const before = JSON.stringify(referral);
+    applyReferralAction(referral, "postpone", { newDate: "2027-01-10" });
+    expect(JSON.stringify(referral)).toBe(before);
+  });
+
   it("returns postponements with a date to notification and without a date to waiting", () => {
     const referral: Referral = {
       id: "ref-1",
