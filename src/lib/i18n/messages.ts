@@ -45,7 +45,7 @@ export const messages = {
     "support.queue.Waiting for New Date": "The appointment was missed or cancelled and a new date is needed.",
     "support.queue.Closed": "Nothing is waiting on us.",
 
-    "settings.display": "Display preferences",
+    "settings.display": "الاسم الظاهر لبقية المتطوعين",
     "settings.body": "Use the header language control to switch presentation between English and Arabic.",
     "support.title": "Help & Support",
     "support.heading": "Operational support",
