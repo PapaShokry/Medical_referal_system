@@ -348,6 +348,13 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   .summary-value { font-size: 23px; }
   .table-heading { align-items: flex-start; }
   .table-controls .secondary-button { display: none; }
+  .table-toolbar { padding-inline: 10px; }
+}
+
+/* Below 900px the ten-column referral table cannot be read as a table: the
+   columns squeeze and the last ones fall outside the panel. Each row becomes a
+   card instead, which is what a tablet in portrait and a phone both want. */
+@media (max-width: 900px) {
   table, thead, tbody, th, td, tr { display: block; }
   thead { display: none; }
   tbody tr { position: relative; margin: 0 10px 10px; border: 1px solid var(--line); border-radius: 9px; }
@@ -355,7 +362,6 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   td:first-child { position: absolute; right: 8px; top: 8px; }
   td:nth-child(2) { padding-top: 12px; }
   td:last-child { padding-bottom: 12px; }
-  .table-toolbar { padding-inline: 10px; }
 }
 
 @media (max-width: 480px) {
@@ -371,11 +377,18 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
 }
 
 /* Mobile: the greeting yields its space to the search field. */
-@media (max-width: 767px) {
+/* The greeting needs a full line of its own; below 900px there is no room for
+   it beside the search field, so it steps out before it has to wrap. */
+@media (max-width: 900px) {
   .header-greeting { display: none; }
+}
+
+@media (max-width: 767px) {
   /* The search keeps a usable width and wraps onto its own row instead of
      being squeezed to nothing between the controls. */
-  .top-header { flex-wrap: wrap; row-gap: 8px; }
+  /* The search moves to its own row here, so the header has to grow with it.
+     With a fixed height the wrapped row paints over the page heading below. */
+  .top-header { height: auto; min-height: var(--header-height); padding-block: 10px; flex-wrap: wrap; row-gap: 8px; }
   .global-search { order: 3; flex: 1 1 100%; min-width: 0; }
   .global-search input { width: 100%; min-width: 0; }
   .summary-icon { flex: 0 0 auto; }
