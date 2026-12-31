@@ -61,6 +61,8 @@ export function snapshotLines(snapshot: unknown): SnapshotLine[] {
  * A lifecycle change as a sentence: the fields that actually changed, with
  * their values, rather than the JSON object the audit row stores.
  */
+const INTERNAL_KEYS = new Set(["origin", "erc_row", "follow_up_row", "migrationMeta", "source"]);
+
 export function describeChange(value: unknown): string {
   if (value === null || value === undefined) return "";
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
@@ -71,6 +73,9 @@ export function describeChange(value: unknown): string {
   }
   if (typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>)
+      // Bookkeeping the migration wrote for itself, not something a
+      // coordinator reads: the sheet row numbers and the internal origin tag.
+      .filter(([key]) => !INTERNAL_KEYS.has(key))
       .map(([key, entry]) => {
         const text = describeChange(entry);
         return text ? `${key}: ${text}` : "";

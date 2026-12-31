@@ -47,6 +47,16 @@ describe("describeChange", () => {
     expect(text).toBe("a: b: c · list: x · y");
   });
 
+  it("leaves out the migration's own bookkeeping", () => {
+    const text = describeChange({
+      queue: "Closed",
+      origin: "external_agency_booking",
+      erc_row: 23,
+      follow_up_row: 219,
+    });
+    expect(text).toBe("queue: Closed");
+  });
+
   it("passes a plain value through", () => {
     expect(describeChange("Routine")).toBe("Routine");
     expect(describeChange(null)).toBe("");
