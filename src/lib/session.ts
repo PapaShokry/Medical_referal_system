@@ -21,17 +21,21 @@ type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
  * up not checking `active` at all.
  */
 export async function requireApplicationUser(options: {
+  /** Kept so callers say where they were going; the guard no longer redirects there. */
   returnPath: string;
   allowedRoles?: ApplicationRole[];
 }): Promise<{ supabase: SupabaseClient; user: ApplicationUser }> {
-  const { returnPath, allowedRoles = ["volunteer", "system_lead"] } = options;
+  const { allowedRoles = ["volunteer", "system_lead"] } = options;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // A guard that redirects to its own page redirects forever: the browser
+  // gives up with ERR_TOO_MANY_REDIRECTS and the person sees a browser error
+  // instead of a sign-in form.
   if (!user) {
-    redirect(`${returnPath}?error=Sign-in required`);
+    redirect("/login");
   }
 
   const { data: appUser } = await supabase
@@ -42,7 +46,9 @@ export async function requireApplicationUser(options: {
 
   const role = appUser?.role as ApplicationRole | undefined;
   if (!appUser?.active || !role || !allowedRoles.includes(role)) {
-    redirect(`${returnPath}?error=An active application role is required`);
+    // The layout already renders the no-access screen for a role-less account,
+    // so send them somewhere that renders it rather than back to this page.
+    redirect("/");
   }
 
   return {
