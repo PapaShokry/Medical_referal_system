@@ -1,25 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { LOCALE_COOKIE, translator, type Locale } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n/messages";
 
 type AppShellProps = {
   children: React.ReactNode;
   pathname: string;
   role?: "volunteer" | "system_lead";
   displayName?: string;
+  locale?: Locale;
 };
 
 const navItems = [
-  { href: "/", label: "Dashboard", icon: "grid" },
-  { href: "/patients", label: "Patient Registry", icon: "users" },
-  { href: "/?view=referrals", label: "Referrals", icon: "file" },
-  { href: "/outreach", label: "Follow-ups", icon: "clock" },
-  { href: "/agency", label: "Medical Centers", icon: "building" },
-  { href: "/reports", label: "Reports & Analytics", icon: "chart" },
-  { href: "/settings", label: "Settings", icon: "settings" },
-  { href: "/support", label: "Help & Support", icon: "help" },
-] as const;
+  { href: "/", label: "nav.dashboard", icon: "grid" },
+  { href: "/patients", label: "nav.patients", icon: "users" },
+  { href: "/?view=referrals", label: "nav.referrals", icon: "file" },
+  { href: "/outreach", label: "nav.followups", icon: "clock" },
+  { href: "/agency", label: "nav.centers", icon: "building" },
+  { href: "/reports", label: "nav.reports", icon: "chart" },
+  { href: "/settings", label: "nav.settings", icon: "settings" },
+  { href: "/support", label: "nav.support", icon: "help" },
+] as const satisfies ReadonlyArray<{ href: string; label: MessageKey; icon: string }>;
 
 function NavIcon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
@@ -43,19 +47,21 @@ export function AppShell({
   children,
   pathname,
   role = "volunteer",
-  displayName = "Authorized User",
+  displayName,
+  locale = "ar",
 }: AppShellProps) {
+  const t = translator(locale);
+  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [arabic, setArabic] = useState(false);
   const [currentPathname] = useState(() =>
     typeof window === "undefined" ? pathname : window.location.pathname,
   );
+  const resolvedName = displayName ?? (locale === "ar" ? "مستخدم مصرح" : "Authorized User");
 
   function switchLanguage() {
-    const next = !arabic;
-    setArabic(next);
-    document.documentElement.lang = next ? "ar" : "en";
-    document.documentElement.dir = next ? "rtl" : "ltr";
+    const next: Locale = locale === "ar" ? "en" : "ar";
+    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    router.refresh();
   }
 
   // Only the pages that read a query parameter get a search field; a search box
@@ -69,16 +75,16 @@ export function AppShell({
       : "";
 
   const visibleNav = role === "system_lead"
-    ? [...navItems, { href: "/reviews", label: "System Lead reviews", icon: "settings" } as const]
+    ? [...navItems, { href: "/reviews", label: "nav.reviews" as MessageKey, icon: "settings" }]
     : navItems;
 
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">{t("shell.skip")}</a>
       <button
         type="button"
         className="drawer-backdrop"
-        aria-label="Close navigation"
+        aria-label={t("shell.closeNav")}
         aria-expanded={drawerOpen}
         onClick={() => setDrawerOpen(false)}
       />
@@ -87,10 +93,10 @@ export function AppShell({
           <span className="brand-mark" aria-hidden="true">ERC</span>
           <div>
             <strong>ERC</strong>
-            <span>Referral System</span>
+            <span>{t("shell.brand")}</span>
           </div>
         </div>
-        <nav className="primary-nav" aria-label="Primary navigation">
+        <nav className="primary-nav" aria-label={t("shell.nav.primary")}>
           {visibleNav.map((item) => (
             <Link
               key={`${item.href}-${item.label}`}
@@ -100,24 +106,24 @@ export function AppShell({
               onClick={() => setDrawerOpen(false)}
             >
               <NavIcon name={item.icon} />
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
             </Link>
           ))}
         </nav>
         <div className="sidebar-profile">
           <span className="avatar">
-            {displayName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
+            {resolvedName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
           </span>
           <div>
-            <strong>{displayName}</strong>
-            <span>{role === "system_lead" ? "System Lead" : "Operational Volunteer"}</span>
+            <strong>{resolvedName}</strong>
+            <span>{role === "system_lead" ? t("shell.role.systemLead") : t("shell.role.volunteer")}</span>
           </div>
         </div>
       </aside>
 
       <section className="workspace">
         <header className="top-header">
-          <button type="button" className="menu-button" aria-label="Open navigation" onClick={() => setDrawerOpen(true)}>
+          <button type="button" className="menu-button" aria-label={t("shell.openNav")} onClick={() => setDrawerOpen(true)}>
             <span />
             <span />
             <span />
@@ -125,26 +131,26 @@ export function AppShell({
           {searchesThisPage && (
             <form className="global-search" role="search" action={currentPathname} method="get">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-              <input name="query" aria-label="Search this page" placeholder="Search patients or referrals" />
+              <input name="query" aria-label={t("shell.search.label")} placeholder={t("shell.search.placeholder")} />
             </form>
           )}
           <div className="header-actions">
-            <span className="header-greeting">Welcome, {displayName}</span>
-            <button type="button" className="language-button" onClick={switchLanguage}>
-              {arabic ? "English" : "العربية"}
+            <span className="header-greeting">{t("shell.welcome", { name: resolvedName })}</span>
+            <button type="button" className="language-button" onClick={switchLanguage} lang={locale === "ar" ? "en" : "ar"}>
+              {t("shell.language")}
             </button>
-            <button type="button" className="icon-button" aria-label="Notifications">
+            <button type="button" className="icon-button" aria-label={t("shell.notifications")}>
               <span className="notification-dot" />
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
             </button>
             <details className="profile-menu">
-              <summary className="header-avatar" aria-label="Open profile menu">
-                {displayName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
+              <summary className="header-avatar" aria-label={t("shell.profileMenu")}>
+                {resolvedName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
               </summary>
               <div className="profile-menu-panel">
-                <strong>{displayName}</strong>
-                <span>{role === "system_lead" ? "System Lead" : "Operational Volunteer"}</span>
-                {role === "system_lead" && <Link href="/reviews">System Lead reviews</Link>}
+                <strong>{resolvedName}</strong>
+                <span>{role === "system_lead" ? t("shell.role.systemLead") : t("shell.role.volunteer")}</span>
+                {role === "system_lead" && <Link href="/reviews">{t("nav.reviews")}</Link>}
               </div>
             </details>
           </div>

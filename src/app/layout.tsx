@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
+import { LOCALE_COOKIE, direction, resolveLocale, translator } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
 
-export const metadata: Metadata = {
-  title: "Medical Referral System",
-  description: "Operational referral coordination",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const t = translator(locale);
+  return {
+    title: `${t("dash.title")} · ${t("shell.brand")}`,
+    description: t("dash.allSubtitle"),
+  };
+}
 
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const cookieStore = await cookies();
+  const locale = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value);
   let role: "volunteer" | "system_lead" = "volunteer";
-  let displayName = "Authorized User";
+  let displayName = locale === "ar" ? "مستخدم مصرح" : "Authorized User";
 
   const configured =
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
@@ -35,9 +43,9 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="en">
+    <html lang={locale} dir={direction(locale)}>
       <body>
-        <AppShell pathname="/" role={role} displayName={displayName}>
+        <AppShell pathname="/" role={role} displayName={displayName} locale={locale}>
           {children}
         </AppShell>
       </body>

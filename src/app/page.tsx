@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { KeyboardTable } from "@/components/keyboard-table";
+import { LOCALE_COOKIE, formatNumber, resolveLocale, translator } from "@/lib/i18n";
+import { cookies } from "next/headers";
 
 const SUMMARY_ICONS: Record<string, ReactNode> = {
   users: (
@@ -60,6 +62,8 @@ type HomeProps = {
 
 export default async function Home({ searchParams }: HomeProps) {
   const params = await searchParams;
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const t = translator(locale);
   const configured =
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
@@ -138,10 +142,10 @@ export default async function Home({ searchParams }: HomeProps) {
     : recentReferrals;
 
   const cards = [
-    { label: "Total Patients", value: totals.patients, icon: "users" },
-    { label: "Total Referrals", value: totals.referrals, icon: "file" },
-    { label: "Pending Follow-ups", value: totals.pending, icon: "clock" },
-    { label: "Urgent Cases", value: totals.urgent, icon: "alert" },
+    { label: t("dash.totalPatients"), value: totals.patients, icon: "users" },
+    { label: t("dash.totalReferrals"), value: totals.referrals, icon: "file" },
+    { label: t("dash.pendingFollowups"), value: totals.pending, icon: "clock" },
+    { label: t("dash.urgentCases"), value: totals.urgent, icon: "alert" },
   ];
   const completedPercent =
     totals.referrals > 0
@@ -149,22 +153,22 @@ export default async function Home({ searchParams }: HomeProps) {
       : 0;
 
   return (
-    <main className="dashboard-page">
+    <div className="dashboard-page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">Healthcare operations</p>
-          <h1>Dashboard</h1>
+          <p className="eyebrow">{t("dash.eyebrow")}</p>
+          <h1>{t("dash.title")}</h1>
         </div>
-        <Link className="primary-button" href="/patients"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> New Referral</Link>
+        <Link className="primary-button" href="/patients"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> {t("common.newReferral")}</Link>
       </header>
 
       {!configured && (
         <aside className="notice" role="status">
-          Prototype mode: summary values are unavailable until Supabase is configured.
+          {t("dash.prototype")}
         </aside>
       )}
 
-      <section className="summary-grid" aria-label="Operational summary">
+      <section className="summary-grid" aria-label={t("dash.summary")}>
         {cards.map((card) => (
           <article className="summary-card" key={card.label}>
             <div className={`summary-icon ${card.icon}`} aria-hidden="true">
@@ -172,7 +176,7 @@ export default async function Home({ searchParams }: HomeProps) {
             </div>
             <div>
               <span className="summary-label">{card.label}</span>
-              <strong className="summary-value">{card.value}</strong>
+              <strong className="summary-value">{formatNumber(locale, card.value)}</strong>
             </div>
           </article>
         ))}
@@ -181,45 +185,43 @@ export default async function Home({ searchParams }: HomeProps) {
       <section className="dashboard-panels">
         <article className="panel recent-panel">
           <div className="panel-heading">
-            <h2>Recent Patient Referrals</h2>
-            <Link href="/?view=referrals">View all</Link>
+            <h2>{t("dash.recentTitle")}</h2>
+            <Link href="/?view=referrals">{t("common.viewAll")}</Link>
           </div>
           <div className="recent-list">
             {filteredReferrals.map((referral) => {
               const patient = referral.patients;
-              const name = patient?.name || "Unnamed patient";
+              const name = patient?.name || t("common.unnamedPatient");
               return (
                 <div className="recent-row" key={referral.id}>
                   <span className="person-avatar">{name.charAt(0).toUpperCase()}</span>
                   <div className="recent-identity">
                     <Link href={`/patients?selectedPatientId=${patient?.id ?? ""}`}>{name}</Link>
-                    <span>{patient?.patient_id ?? "Patient ID unavailable"}</span>
-                    <Link href={`/referrals/${referral.id}`}>Open referral</Link>
+                    <span dir="ltr">{patient?.patient_id ?? t("common.patientIdUnavailable")}</span>
+                    <Link href={`/referrals/${referral.id}`}>{t("common.openReferral")}</Link>
                   </div>
                   <span className={`status-badge status-${referral.queue.toLowerCase().replaceAll(" ", "-")}`}>
-                    {referral.queue}
+                    {t(`queue.${referral.queue}` as never)}
                   </span>
                 </div>
               );
             })}
             {filteredReferrals.length === 0 && (
-              <p className="empty-state">
-                No referrals yet. A referral appears here once a patient&apos;s report is entered.
-              </p>
+              <p className="empty-state">{t("dash.recentEmpty")}</p>
             )}
           </div>
         </article>
 
         <article className="panel analytics-panel">
           <div className="panel-heading">
-            <h2>Referral Statistics</h2>
-            <button type="button" className="period-button">Monthly</button>
+            <h2>{t("dash.statsTitle")}</h2>
+            <button type="button" className="period-button">{t("common.monthly")}</button>
           </div>
           <div className="analytics-content">
             <div
               className="donut"
               role="img"
-              aria-label={`${totals.referrals} total referrals`}
+              aria-label={t("dash.donutLabel", { total: formatNumber(locale, totals.referrals) })}
               style={{
                 background:
                   totals.referrals === 0
@@ -228,13 +230,13 @@ export default async function Home({ searchParams }: HomeProps) {
               }}
             >
               <div>
-                <strong>{totals.referrals}</strong>
-                <span>Total</span>
+                <strong>{formatNumber(locale, totals.referrals)}</strong>
+                <span>{t("common.total")}</span>
               </div>
             </div>
             <div className="analytics-legend">
-              <span><i className="legend-blue" />Completed <strong>{totals.completed}</strong></span>
-              <span><i className="legend-red" />Pending <strong>{totals.pending}</strong></span>
+              <span><i className="legend-blue" />{t("common.completed")} <strong>{formatNumber(locale, totals.completed)}</strong></span>
+              <span><i className="legend-red" />{t("common.pending")} <strong>{formatNumber(locale, totals.pending)}</strong></span>
             </div>
           </div>
         </article>
@@ -243,62 +245,62 @@ export default async function Home({ searchParams }: HomeProps) {
       <section className="panel referral-table-panel">
         <div className="panel-heading table-heading">
           <div>
-            <h2>All Referrals</h2>
-            <p>Authorized referral coordination records</p>
+            <h2>{t("dash.allTitle")}</h2>
+            <p>{t("dash.allSubtitle")}</p>
           </div>
           <div className="table-controls">
-            <Link href="/agency" className="secondary-button">Export</Link>
-            <Link href="/patients" className="primary-button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> New Referral</Link>
+            <Link href="/agency" className="secondary-button">{t("common.export")}</Link>
+            <Link href="/patients" className="primary-button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> {t("common.newReferral")}</Link>
           </div>
         </div>
         <KeyboardTable>
           <table>
             <thead>
               <tr>
-                <th><input type="checkbox" aria-label="Select all referrals" /></th>
-                <th>Patient</th>
-                <th>Patient ID</th>
-                <th>Age / Gender</th>
-                <th>Condition</th>
-                <th>Destination</th>
-                <th>Referral Date</th>
-                <th>Status</th>
-                <th>Priority</th>
-                <th>Actions</th>
+                <th><input type="checkbox" aria-label={t("table.selectAll")} /></th>
+                <th>{t("table.patient")}</th>
+                <th>{t("table.patientId")}</th>
+                <th>{t("table.ageGender")}</th>
+                <th>{t("table.condition")}</th>
+                <th>{t("table.destination")}</th>
+                <th>{t("table.referralDate")}</th>
+                <th>{t("table.status")}</th>
+                <th>{t("table.priority")}</th>
+                <th>{t("table.actions")}</th>
               </tr>
             </thead>
             <tbody>
               {filteredReferrals.map((referral) => {
                 const patient = referral.patients;
-                const name = patient?.name || "Unnamed patient";
+                const name = patient?.name || t("common.unnamedPatient");
                 return (
                   <tr key={referral.id}>
-                    <td><input type="checkbox" aria-label={`Select referral ${referral.id}`} /></td>
+                    <td><input type="checkbox" aria-label={t("table.selectOne", { id: referral.id })} /></td>
                     <td>
                       <div className="table-patient">
                         <span className="person-avatar">{name.charAt(0).toUpperCase()}</span>
                         <Link href={`/patients?selectedPatientId=${patient?.id ?? ""}`}>{name}</Link>
                       </div>
                     </td>
-                    <td>{patient?.patient_id ?? "-"}</td>
+                    <td dir="ltr">{patient?.patient_id ?? "—"}</td>
                     <td>
                       {patient?.date_of_birth
-                        ? `${Math.max(0, new Date().getFullYear() - new Date(patient.date_of_birth).getFullYear())} / ${patient.gender ?? "Not specified"}`
-                        : patient?.gender ?? "Not specified"}
+                        ? `${Math.max(0, new Date().getFullYear() - new Date(patient.date_of_birth).getFullYear())} / ${patient.gender ?? t("common.notSpecified")}`
+                        : patient?.gender ?? t("common.notSpecified")}
                     </td>
-                    <td>Intake snapshot</td>
-                    <td>{referral.bookings[0]?.hospital ?? "Not specified"}</td>
-                    <td>{new Date(referral.created_at).toLocaleDateString()}</td>
-                    <td><span className="status-badge">{referral.queue}</span></td>
-                    <td><span className={`priority priority-${referral.severity.toLowerCase()}`}>{referral.severity}</span></td>
-                    <td><Link href={`/referrals/${referral.id}`}>Open referral</Link></td>
+                    <td>{t("table.snapshot")}</td>
+                    <td>{referral.bookings[0]?.hospital ?? t("common.notSpecified")}</td>
+                    <td dir="ltr">{new Date(referral.created_at).toLocaleDateString("en-GB")}</td>
+                    <td><span className="status-badge">{t(`queue.${referral.queue}` as never)}</span></td>
+                    <td><span className={`priority priority-${referral.severity.toLowerCase()}`}>{t(`severity.${referral.severity}` as never)}</span></td>
+                    <td><Link href={`/referrals/${referral.id}`}>{t("common.openReferral")}</Link></td>
                   </tr>
                 );
               })}
               {filteredReferrals.length === 0 && (
                 <tr>
                   <td colSpan={10}>
-                    <p className="empty-state">No referral records match this view.</p>
+                    <p className="empty-state">{t("table.empty")}</p>
                   </td>
                 </tr>
               )}
@@ -306,6 +308,6 @@ export default async function Home({ searchParams }: HomeProps) {
           </table>
         </KeyboardTable>
       </section>
-    </main>
+    </div>
   );
 }

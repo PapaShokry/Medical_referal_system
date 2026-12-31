@@ -1,11 +1,17 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AppShell } from "./app-shell";
+
+// The shell switches language by refreshing the route; the router is a
+// framework boundary, so it is the one thing stubbed here.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+}));
 
 describe("AppShell", () => {
   it("renders the primary navigation and marks the active route", () => {
     const html = renderToStaticMarkup(
-      <AppShell pathname="/patients" role="volunteer" displayName="Test Volunteer">
+      <AppShell pathname="/patients" role="volunteer" displayName="Test Volunteer" locale="en">
         <p>Patient registry</p>
       </AppShell>,
     );
@@ -17,7 +23,7 @@ describe("AppShell", () => {
 
   it("keeps System Lead-only destinations out of volunteer navigation", () => {
     const html = renderToStaticMarkup(
-      <AppShell pathname="/reviews" role="volunteer" displayName="Test Volunteer">
+      <AppShell pathname="/reviews" role="volunteer" displayName="Test Volunteer" locale="en">
         <p>Restricted</p>
       </AppShell>,
     );
@@ -27,7 +33,7 @@ describe("AppShell", () => {
 
   it("renders the authorized display name instead of a generic identity", () => {
     const html = renderToStaticMarkup(
-      <AppShell pathname="/" role="volunteer" displayName="Mona Hassan">
+      <AppShell pathname="/" role="volunteer" displayName="Mona Hassan" locale="en">
         <p>Dashboard</p>
       </AppShell>,
     );
@@ -36,9 +42,21 @@ describe("AppShell", () => {
     expect(html).not.toContain("Authorized User");
   });
 
+  it("renders the navigation in Arabic when Arabic is the language", () => {
+    const html = renderToStaticMarkup(
+      <AppShell pathname="/patients" role="volunteer" displayName="مستخدم" locale="ar">
+        <p>السجل</p>
+      </AppShell>,
+    );
+
+    expect(html).toContain("سجل المرضى");
+    expect(html).toContain("لوحة التحكم");
+    expect(html).toContain("English");
+  });
+
   it("uses distinct operational destinations for primary navigation", () => {
     const html = renderToStaticMarkup(
-      <AppShell pathname="/reports" role="volunteer" displayName="Test Volunteer">
+      <AppShell pathname="/reports" role="volunteer" displayName="Test Volunteer" locale="en">
         <p>Reports</p>
       </AppShell>,
     );
