@@ -7,17 +7,11 @@ import {
   createIntakeSnapshot,
   patientSearchFilter,
 } from "@/lib/patient-domain";
-import { createClient } from "@/lib/supabase/server";
+import { isReferralSeverity } from "@/lib/referral-domain";
+import { requireApplicationUser } from "@/lib/session";
 
 export async function createPatientReferral(formData: FormData) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/patients?error=Sign-in required");
-  }
+  const { supabase } = await requireApplicationUser({ returnPath: "/patients" });
 
   const patientId = String(formData.get("patientId") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim() || null;
@@ -39,7 +33,7 @@ export async function createPatientReferral(formData: FormData) {
     redirect("/patients?error=A patient ID is required");
   }
 
-  if (!["Emergency", "Urgent", "Routine"].includes(severity)) {
+  if (!isReferralSeverity(severity)) {
     redirect("/patients?error=Select a valid severity");
   }
 

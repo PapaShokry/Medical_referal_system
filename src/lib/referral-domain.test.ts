@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyReferralAction,
+  isReferralSeverity,
   normalizeEgyptianPhone,
   compactEmailTableRows,
   sharePointCsvRows,
@@ -8,6 +9,14 @@ import {
 } from "./referral-domain";
 
 describe("referral lifecycle", () => {
+  it("accepts only the three referral severities", () => {
+    expect(isReferralSeverity("Emergency")).toBe(true);
+    expect(isReferralSeverity("Urgent")).toBe(true);
+    expect(isReferralSeverity("Routine")).toBe(true);
+    expect(isReferralSeverity("emergency")).toBe(false);
+    expect(isReferralSeverity("STAT")).toBe(false);
+  });
+
   it("keeps export in Ready to Send until dispatch is confirmed", () => {
     const referral: Referral = {
       id: "ref-1",

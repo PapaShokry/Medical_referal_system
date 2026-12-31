@@ -2,27 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireApplicationUser } from "@/lib/session";
 
 export async function decideReferralReview(
   reviewId: string,
   formData: FormData,
 ) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    redirect("/reviews?error=Sign-in required");
-  }
-  const { data: appUser } = await supabase
-    .from("application_users")
-    .select("role, active")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (appUser?.role !== "system_lead" || !appUser.active) {
-    redirect("/reviews?error=System Lead authorization required");
-  }
+  const { supabase } = await requireApplicationUser({
+    returnPath: "/reviews",
+    allowedRoles: ["system_lead"],
+  });
 
   const decision = String(formData.get("decision") ?? "");
   const reason = String(formData.get("reason") ?? "").trim();

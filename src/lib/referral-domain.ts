@@ -1,3 +1,11 @@
+export const REFERRAL_SEVERITIES = ["Emergency", "Urgent", "Routine"] as const;
+
+export type ReferralSeverity = (typeof REFERRAL_SEVERITIES)[number];
+
+export function isReferralSeverity(value: string): value is ReferralSeverity {
+  return (REFERRAL_SEVERITIES as readonly string[]).includes(value);
+}
+
 export type WorkQueue =
   | "Ready to Send"
   | "Awaiting Booking"
