@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { LOCALE_COOKIE, formatNumber, resolveLocale, translator } from "@/lib/i18n";
 import { buildExportRows, type ExportSource } from "@/lib/agency-export";
 import { diagnosisOf } from "@/lib/reporting";
+import { AgencyImportPanel } from "@/components/agency-import-panel";
+import type { OpenReferral } from "@/lib/agency-import";
 import { cairoToday } from "@/lib/identity-domain";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +39,7 @@ export default async function AgencyPage() {
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
   let ready: ReadyRow[] = [];
+  let openReferrals: OpenReferral[] = [];
   let dataError = false;
 
   if (configured) {
@@ -48,8 +51,23 @@ export default async function AgencyPage() {
       )
       .eq("queue", "Ready to Send")
       .order("created_at", { ascending: true });
-    dataError = Boolean(error);
+    const openResult = await supabase
+      .from("referrals")
+      .select("id, queue, patients(palestinian_id)")
+      .eq("queue", "Awaiting Booking");
+    dataError = Boolean(error || openResult.error);
     ready = (data ?? []) as unknown as ReadyRow[];
+    openReferrals = ((openResult.data ?? []) as unknown as {
+      id: string;
+      queue: string;
+      patients: { palestinian_id: string | null } | null;
+    }[])
+      .filter((row) => row.patients?.palestinian_id)
+      .map((row) => ({
+        referralId: row.id,
+        patientId: row.patients?.palestinian_id ?? "",
+        queue: row.queue,
+      }));
   }
 
   const today = cairoToday();
@@ -187,8 +205,31 @@ export default async function AgencyPage() {
             <div className="panel-heading">
               <h2>{t("agency.importHeading")}</h2>
             </div>
-            <p className="notice" role="status">{t("agency.importPending")}</p>
-            <p className="muted">{t("agency.importPendingNote")}</p>
+            <p className="muted">{t("agency.importNote")}</p>
+            <AgencyImportPanel
+              openReferrals={openReferrals}
+              labels={{
+                choose: t("agency.importChoose"),
+                preview: t("agency.importPreview"),
+                ready: t("agency.importReady"),
+                errors: t("agency.importErrors"),
+                commit: t("agency.importCommit"),
+                nothing: t("agency.importNothing"),
+                line: t("agency.importLine"),
+                reason: t("agency.importReason"),
+                detail: t("agency.importDetail"),
+                done: t("agency.importDone"),
+                failed: t("agency.importFailed"),
+                reasons: {
+                  no_patient_id: t("agency.importReason.noPatientId"),
+                  referral_not_found: t("agency.importReason.notFound"),
+                  ambiguous: t("agency.importReason.ambiguous"),
+                  bad_date: t("agency.importReason.badDate"),
+                  empty_row: t("agency.importReason.empty"),
+                  closed_referral: t("agency.importReason.closed"),
+                },
+              }}
+            />
           </section>
         </>
       )}
