@@ -70,7 +70,22 @@ describe("referral lifecycle", () => {
       reason: "Agency confirmed active coordination",
       dueDate: "2027-02-01",
     });
-    expect(result.queue).toBe("Closed");
+    expect(result.queue).toBe("Awaiting Patient Notification");
+    expect(result.closureReviewStatus).toBeNull();
+  });
+
+  it("refuses to reopen without a target active queue", () => {
+    const referral: Referral = {
+      id: "ref-1",
+      queue: "Closed",
+      pendingServices: [],
+      closureReviewStatus: "approved",
+    };
+    expect(() => applyReferralAction(referral, "reopen", {
+      targetQueue: "Closed",
+      reason: "Agency confirmed active coordination",
+      dueDate: "2027-02-01",
+    })).toThrow("A target active queue is required");
   });
 
   it("returns postponements with a date to notification and without a date to waiting", () => {
