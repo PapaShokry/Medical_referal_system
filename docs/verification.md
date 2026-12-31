@@ -23,11 +23,11 @@ Deliberately not seams: server actions (they need a Next.js request context) and
 
 ## Lifecycle states (spec: referral-lifecycle-and-queues)
 
-The 20 states are normative. Seven are exercised today.
+The 20 states are normative. Nine are exercised today, seven of them at the database layer where they actually run.
 
 | State | Requirement | Proven by |
 | --- | --- | --- |
-| S01 | Standard intake creates patient and referral, enters Ready to Send | **No test.** The rule lives in the `create_patient_referral` RPC and `src/app/patients/actions.ts`. |
+| S01 | Standard intake creates patient and referral, enters Ready to Send | `test/db/intake.test.ts` — "creates a patient, a Ready to Send referral, its services and an audit event", plus the refusals for a blank patient ID and an invalid severity |
 | S02 | Retroactive emergency preserves the offline coordination date | **No test.** |
 | S03 | External agency intake enters Awaiting Patient Notification | **No test.** |
 | S04 | Export generation keeps the referral in Ready to Send | `referral-domain.test.ts` — "keeps export in Ready to Send until dispatch is confirmed" |
@@ -45,7 +45,7 @@ The 20 states are normative. Seven are exercised today.
 | S16 | Agency check outcome stays or returns to notification on a date | **No test.** |
 | S17 | Quality follow-up requires a next date while care continues | **No test.** |
 | S18 | Emergency transfer requires written clinical justification | **No test.** |
-| S19 | Closure requires a reason; pending services need a written explanation; review is created | `referral-domain.test.ts` — "requires a reason to close a referral with pending services" and "preserves pending services and creates review when closure is explained" |
+| S19 | Closure requires a reason; pending services need a written explanation; review is created and the queue closes on approval | `referral-domain.test.ts` — "requires a reason to close a referral with pending services" and "preserves pending services and creates review when closure is explained"; `test/db/lifecycle.test.ts` — the refusal, the closure request keeping the referral in Follow-Up with its pending service, and approval closing it |
 | S20 | Reopening requires an active target queue, a reason and a due date, and sends the reopening for System Lead review | `referral-domain.test.ts` — "reopens with a target queue and a newly relevant due date", "refuses to reopen without a target active queue"; `test/db/lifecycle.test.ts` — "reopens a closed referral into the requested active queue and asks for review" and "moves a reopened referral to the target queue when a System Lead approves" |
 
 Also normative and **untested**: queue ordering with emergency ahead of urgent ahead of routine, due-date calculation, and the same-day **Contact Attempt** rule across channels on the Cairo calendar.
@@ -60,7 +60,8 @@ Also normative and **untested**: queue ordering with emergency ahead of urgent a
 | A Patient Profile needs a patient ID | "requires profile creation to have a patient ID" |
 | Profile changes never rewrite an Intake Snapshot | "preserves source data independently from later profile changes" |
 | Patient and referral matching are separate decisions | **No test.** |
-| Registry suggestions apply only when selected; identity corrections need approval | **No test.** The guard is SQL (`guard_patient_identity_updates`). |
+| Identity corrections need approval | `test/db/policies.test.ts` — a volunteer's change to a name is refused, a volunteer's change to a residence is allowed, and a System Lead may change a name |
+| Registry suggestions apply only when selected | **No test.** |
 | An approved merge preserves linked history and is auditable | **No test.** |
 
 ## Agency exchange (spec: agency-exchange)
@@ -105,17 +106,26 @@ Also normative and **untested**: queue ordering with emergency ahead of urgent a
 | Server-side authorization and RLS for every record and aggregate | **No test.** UI-only hiding is explicitly not accepted as proof. |
 | Route-level integration and browser end-to-end flows | **No test.** No Playwright or similar harness exists yet. |
 
+## Access control
+
+| Requirement | Proven by |
+| --- | --- |
+| An active volunteer sees operational records | `test/db/policies.test.ts` — "shows an active volunteer the referrals" |
+| An inactive user sees nothing | "shows an inactive user no referrals at all" |
+| A volunteer may ask for review but not decide it | `test/db/lifecycle.test.ts` — a volunteer's closure and reopening create requests; `decide_referral_review` requires a System Lead and the approval tests act as one |
+| A lifecycle action from an inactive user is refused | "refuses a lifecycle action from an inactive user" |
+
 ## Untested by construction
 
 These have no test because nothing in the current setup can exercise them. Each needs a harness before it can be claimed:
 
-- **Row-level security policies** beyond the ones the lifecycle tests touch. The harness can act as a volunteer, a System Lead, an inactive user or outside RLS, so these are now cheap to add.
+- **Row-level security policies** beyond the ones tested: the audit and import policies, and the unauthenticated role, which the harness does not create yet.
 - **Server actions** in `src/app/patients/actions.ts`, `src/app/referrals/[id]/actions.ts`, `src/app/reviews/actions.ts`. Needs a session and a database, or a seam that takes the client as an argument.
 - **Pages and routes** beyond the shell.
 
 ## Order of work for closing the gaps
 
-1. A Postgres harness, so the lifecycle RPC and the RLS policies can be tested at the layer that actually enforces them. This is the largest gap and the one with real consequences.
+1. The remaining lifecycle states at the database layer, starting with S05's batch dispatch, S06's booking commit writing a booking row, S08's next-day cue and S12's per-service outcomes. The harness makes each one a short test.
 2. Route-level tests for the dashboard and the referral table, with a fake Supabase client injected at the boundary.
 3. Outreach rules: same-day counting, contact locks, retry dates.
 4. RTL and responsive checks, once the UI transformation issue is settled.

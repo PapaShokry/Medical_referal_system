@@ -114,6 +114,63 @@ describe("referral lifecycle in the database", () => {
     expect(await queueOf(referralId)).toBe("Follow-Up");
   });
 
+  it("refuses to close a referral with pending services and no written reason", async () => {
+    await database.asSystem();
+    const { referralId } = await seedReferral(database, {
+      queue: "Follow-Up",
+      pendingServices: ["MRI"],
+    });
+
+    await database.asUser(VOLUNTEER_ID);
+    await expect(
+      database.db.query("select public.apply_referral_lifecycle_action($1, $2)", [
+        referralId,
+        "close",
+      ]),
+    ).rejects.toThrow(/closure reason/i);
+  });
+
+  it("closes a referral with pending services, keeps the services and asks for review", async () => {
+    await database.asSystem();
+    const { referralId } = await seedReferral(database, {
+      queue: "Follow-Up",
+      pendingServices: ["MRI"],
+    });
+
+    await database.asUser(VOLUNTEER_ID);
+    await database.db.query("select public.apply_referral_lifecycle_action($1, $2, $3::jsonb)", [
+      referralId,
+      "close",
+      JSON.stringify({ reason: "Patient moved abroad, care continues elsewhere" }),
+    ]);
+
+    // S19 sends the closure for review; the queue closes when it is approved.
+    expect(await queueOf(referralId)).toBe("Follow-Up");
+
+    await database.asSystem();
+    const services = await database.db.query<{ count: number }>(
+      "select count(*)::int as count from public.requested_services where referral_id = $1 and pending",
+      [referralId],
+    );
+    expect(services.rows[0].count).toBe(1);
+
+    const review = await database.db.query<{ id: string; kind: string; status: string }>(
+      "select id, kind, status from public.review_requests where referral_id = $1",
+      [referralId],
+    );
+    expect(review.rows[0].kind).toBe("closure");
+    expect(review.rows[0].status).toBe("pending");
+
+    await database.asUser(SYSTEM_LEAD_ID);
+    await database.db.query("select public.decide_referral_review($1, $2, $3)", [
+      review.rows[0].id,
+      "approved",
+      "Care verified complete",
+    ]);
+
+    expect(await queueOf(referralId)).toBe("Closed");
+  });
+
   it("refuses a lifecycle action from an inactive user", async () => {
     await database.asSystem();
     const inactiveId = "33333333-3333-3333-3333-333333333333";
