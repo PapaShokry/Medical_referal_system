@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -92,11 +93,15 @@ export function AppShell({
       />
       <aside className={`sidebar${drawerOpen ? " open" : ""}`}>
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">ERC</span>
-          <div>
-            <strong>ERC</strong>
-            <span>{t("shell.brand")}</span>
-          </div>
+          <span className="brand-plate">
+            <Image
+              src="/brand/erc-lockup.png"
+              alt={t("shell.org")}
+              width={1600}
+              height={443}
+              priority
+            />
+          </span>
         </div>
         <nav className="primary-nav" aria-label={t("shell.nav.primary")}>
           {visibleNav.map((item) => (

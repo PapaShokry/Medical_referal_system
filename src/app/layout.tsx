@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
 import { LOCALE_COOKIE, direction, resolveLocale, translator } from "@/lib/i18n";
@@ -12,8 +12,23 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${t("dash.title")} · ${t("shell.brand")}`,
     description: t("dash.allSubtitle"),
+    applicationName: t("shell.brand"),
+    manifest: "/manifest.webmanifest",
+    icons: {
+      icon: [
+        { url: "/icons/favicon.ico", sizes: "16x16 32x32 48x48" },
+        { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+        { url: "/icons/icon-512.png", type: "image/png", sizes: "512x512" },
+      ],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    },
   };
 }
+
+/** The brand red, so a mobile browser's chrome matches the app. */
+export const viewport: Viewport = {
+  themeColor: "#68131d",
+};
 
 export default async function RootLayout({
   children,

@@ -74,25 +74,21 @@ button, a { -webkit-tap-highlight-color: transparent; }
   height: var(--header-height);
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 22px;
+  padding: 0 16px;
   border-bottom: 1px solid rgb(255 255 255 / 9%);
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid rgb(255 255 255 / 42%);
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 800;
+/* The lockup carries black Arabic and English text, so on the dark red
+   sidebar it sits on a white plate rather than being recoloured. */
+.brand-plate {
+  display: block;
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--white);
 }
 
-.brand div { display: grid; line-height: 1.15; }
-.brand strong { font-size: 16px; }
-.brand div span { margin-top: 3px; color: rgb(255 255 255 / 78%); font-size: 12px; }
+.brand-plate img { display: block; width: 100%; height: auto; }
 
 .primary-nav {
   display: grid;
@@ -429,8 +425,8 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   box-shadow: var(--shadow);
 }
 
-.login-brand { height: auto; padding: 0 0 20px; color: var(--ink); }
-.login-brand .brand-mark { background: var(--red-700); color: var(--white); }
+.login-brand { height: auto; padding: 0 0 20px; }
+.login-brand img { display: block; width: 220px; height: auto; }
 .login-card h1 { margin: 0 0 6px; font-size: 22px; }
 .login-subtitle { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .login-form { display: grid; gap: 14px; }

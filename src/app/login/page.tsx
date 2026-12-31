@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LOCALE_COOKIE, resolveLocale, translator } from "@/lib/i18n";
@@ -29,11 +30,13 @@ export default async function LoginPage({
     <div className="login-page">
       <div className="login-card">
         <div className="brand login-brand">
-          <span className="brand-mark" aria-hidden="true">ERC</span>
-          <div>
-            <strong>ERC</strong>
-            <span>{t("shell.brand")}</span>
-          </div>
+          <Image
+            src="/brand/erc-lockup.png"
+            alt={t("shell.org")}
+            width={1600}
+            height={443}
+            priority
+          />
         </div>
 
         <h1>{t("login.title")}</h1>
