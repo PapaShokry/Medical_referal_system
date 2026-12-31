@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 import { LOCALE_COOKIE, formatDate, resolveLocale, translator } from "@/lib/i18n";
+import { describeChange, snapshotLines } from "@/lib/snapshot-view";
 import { applyReferralLifecycleAction } from "./actions";
 
 type ReferralPageProps = {
@@ -112,7 +113,21 @@ export default async function ReferralPage({
         </article>
         <article className="panel analytics-panel">
           <div className="panel-heading"><h2>{t("referral.snapshot")}</h2></div>
-          <pre className="intake-snapshot">{JSON.stringify(referral.intake_snapshot, null, 2)}</pre>
+          <dl className="referral-details">
+            <div>
+              <dt>{t("referral.snap.entered")}</dt>
+              <dd dir="ltr">{formatDate(locale, referral.created_at)}</dd>
+            </div>
+            {snapshotLines(referral.intake_snapshot).map((line) => (
+              <div key={line.key}>
+                <dt>{t(line.key as never)}</dt>
+                <dd>{line.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {snapshotLines(referral.intake_snapshot).length === 0 && (
+            <p className="muted">{t("referral.snap.empty")}</p>
+          )}
         </article>
       </section>
       {search.error && <aside className="notice" role="alert">{search.error}</aside>}
@@ -193,10 +208,14 @@ export default async function ReferralPage({
                 <span>{new Date(event.created_at).toLocaleString()}</span>
                 {event.reason && <span>{event.reason}</span>}
                 {event.previous_value != null && (
-                  <span>{t("referral.before")}: {JSON.stringify(event.previous_value)}</span>
+                  <span>
+                    {t("referral.before")}: {describeChange(event.previous_value)}
+                  </span>
                 )}
                 {event.new_value != null && (
-                  <span>{t("referral.after")}: {JSON.stringify(event.new_value)}</span>
+                  <span>
+                    {t("referral.after")}: {describeChange(event.new_value)}
+                  </span>
                 )}
               </div>
             ))}
