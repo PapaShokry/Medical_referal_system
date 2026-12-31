@@ -106,6 +106,105 @@ h2 {
   text-decoration: none;
 }
 
+.topbar-link {
+  color: #18322c;
+  background: white;
+  border: 1px solid #aebfb7;
+  border-radius: 8px;
+  padding: 10px 14px;
+  text-decoration: none;
+}
+
+.success {
+  margin: 20px 0;
+  padding: 14px 16px;
+  border: 1px solid #75ad96;
+  border-radius: 8px;
+  background: #e9f7ef;
+}
+
+.intake-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.panel {
+  padding: 20px;
+  border: 1px solid #d7e2dc;
+  border-radius: 12px;
+  background: white;
+}
+
+.intake-form,
+.search-form {
+  display: grid;
+  gap: 14px;
+}
+
+.intake-form label,
+.search-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.intake-form input,
+.intake-form select,
+.intake-form textarea,
+.search-form input {
+  width: 100%;
+  border: 1px solid #aebfb7;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+}
+
+.intake-form button,
+.search-form button {
+  border: 0;
+  border-radius: 8px;
+  background: #1d6953;
+  color: white;
+  padding: 11px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.intake-form button:disabled,
+.search-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.patient-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.patient-row {
+  display: grid;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid #d7e2dc;
+  border-radius: 8px;
+}
+
+.patient-row form {
+  margin-top: 8px;
+}
+
+.patient-row button {
+  border: 0;
+  border-radius: 8px;
+  background: #1d6953;
+  color: white;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
 @media (max-width: 640px) {
   main {
     padding: 20px 16px 40px;
