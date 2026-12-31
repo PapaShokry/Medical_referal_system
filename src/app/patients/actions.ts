@@ -25,7 +25,6 @@ export async function createPatientReferral(formData: FormData) {
   const residence = String(formData.get("residence") ?? "").trim() || null;
   const building = String(formData.get("building") ?? "").trim() || null;
   const apartment = String(formData.get("apartment") ?? "").trim() || null;
-  const selectedPatientId = String(formData.get("selectedPatientId") ?? "").trim();
   const diagnosis = String(formData.get("diagnosis") ?? "").trim() || null;
   const severity = String(formData.get("severity") ?? "Routine");
   const requestedServices = String(formData.get("requestedServices") ?? "")
@@ -39,6 +38,57 @@ export async function createPatientReferral(formData: FormData) {
 
   if (!isReferralSeverity(severity)) {
     redirect("/patients?error=Select a valid severity");
+  }
+
+  const selectedPatientId = String(formData.get("selectedPatientId") ?? "").trim();
+
+  /**
+   * A second referral for a patient already on record. Their identity is not
+   * edited here and is not re-validated: the patient row already holds it, and
+   * the database refuses an identity change from a volunteer. Validating the
+   * fields again would only ask the volunteer to retype what the record knows.
+   */
+  if (selectedPatientId) {
+    const snapshot = createIntakeSnapshot({
+      patientId,
+      name,
+      phone,
+      diagnosis,
+      requestedServices,
+      gender,
+      dateOfBirth,
+      residence,
+      building,
+      apartment,
+    });
+
+    const { data: existingReferralId, error: existingError } = await supabase.rpc(
+      "create_patient_referral",
+      {
+        p_existing_patient_id: selectedPatientId,
+        p_patient_id: patientId,
+        p_name: name ?? "",
+        p_phone: phone ?? "",
+        p_gender: gender ?? "",
+        p_date_of_birth: dateOfBirth,
+        p_residence: residence ?? "",
+        p_building: building ?? "",
+        p_apartment: apartment ?? "",
+        p_severity: severity,
+        p_intake_snapshot: snapshot,
+        p_requested_services: requestedServices,
+        p_palestinian_id: null,
+      },
+    );
+
+    if (existingError || !existingReferralId) {
+      redirect(
+        `/patients?error=${encodeURIComponent(existingError?.message ?? "Referral creation failed")}`,
+      );
+    }
+
+    revalidatePath("/patients");
+    redirect(`/patients?created=${encodeURIComponent(String(existingReferralId))}`);
   }
 
   const palestinianId = String(formData.get("palestinianId") ?? "").trim() || null;

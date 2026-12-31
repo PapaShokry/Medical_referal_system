@@ -8,6 +8,18 @@ import { createPatientReferral } from "./actions";
 import { LivePatientSearch } from "@/components/live-patient-search";
 import { DateField } from "@/components/date-field";
 
+/**
+ * The action and the database speak in short English sentences. The screen is
+ * Arabic-first, so the ones a volunteer can actually hit are translated; an
+ * unknown message still shows rather than disappearing.
+ */
+const ERROR_KEYS: Record<string, string> = {
+  "Possible patient matches require manual selection": "patients.needsSelection",
+  "Conflicting identity evidence requires review": "patients.conflict",
+  "A patient ID is required": "patients.needsPatientId",
+  "Selected patient profile not found": "patients.profileNotFound",
+};
+
 type PatientsPageProps = {
   searchParams: Promise<{
     query?: string;
@@ -19,6 +31,8 @@ type PatientsPageProps = {
     phone?: string;
     gender?: string;
     residence?: string;
+    dateOfBirth?: string;
+    palestinianId?: string;
     building?: string;
     apartment?: string;
   }>;
@@ -96,7 +110,9 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
 
       {params.error && (
         <aside className="notice" role="alert">
-          {params.error.startsWith("identity:") ? t("patients.identityError") : params.error}
+          {params.error.startsWith("identity:")
+            ? t("patients.identityError")
+            : ERROR_KEYS[params.error] ?? params.error}
         </aside>
       )}
 
@@ -119,6 +135,38 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
               value={params.selectedPatientId ?? ""}
             />
             <input type="hidden" name="patientId" value={params.patientId ?? ""} />
+            {params.selectedPatientId ? (
+              <>
+                <input type="hidden" name="name" value={params.name ?? ""} />
+                <input type="hidden" name="phone" value={params.phone ?? ""} />
+                <input type="hidden" name="gender" value={params.gender ?? ""} />
+                <input type="hidden" name="dateOfBirth" value={params.dateOfBirth ?? ""} />
+                <input type="hidden" name="palestinianId" value={params.palestinianId ?? ""} />
+                <input type="hidden" name="beneficiaryType" value={BENEFICIARY_TYPES[0]} />
+                <input type="hidden" name="residence" value={params.residence ?? RESIDENCE_CENTERS[0]} />
+                <input type="hidden" name="building" value={params.building ?? ""} />
+                <input type="hidden" name="apartment" value={params.apartment ?? ""} />
+                <input type="hidden" name="age" value="" />
+                <div className="identity-locked">
+                  <p>{t("patients.identityLocked")}</p>
+                  <dl className="settings-facts">
+                    <div>
+                      <dt>{t("patients.name")}</dt>
+                      <dd>{params.name || "—"}</dd>
+                    </div>
+                    <div>
+                      <dt>{t("patients.phone")}</dt>
+                      <dd>{params.phone || "—"}</dd>
+                    </div>
+                    <div>
+                      <dt>{t("patients.patientNumber")}</dt>
+                      <dd>{params.patientId || "—"}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </>
+            ) : (
+              <>
             <label>
               {t("patients.name")}
               <input name="name" maxLength={200} defaultValue={params.name ?? ""} />
@@ -175,6 +223,8 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
               {t("patients.age")}
               <input name="age" inputMode="numeric" maxLength={3} />
             </label>
+              </>
+            )}
             <label>
               {t("patients.severity")}
               <select name="severity" defaultValue="Routine">
