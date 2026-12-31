@@ -7,7 +7,7 @@ export default async function SupportPage() {
   const t = translator(locale);
   return (
     <div>
-      <PageHeader eyebrow={t("dash.eyebrow")} title={t("support.title")} />
+      <PageHeader eyebrow={t("dash.eyebrow")} title={t("support.title")} backLabel={t("nav.dashboard")} />
       <section className="intake-grid">
         <article className="panel">
           <h2>{t("support.heading")}</h2>

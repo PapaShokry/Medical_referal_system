@@ -44,15 +44,14 @@ export default async function AgencyPage() {
     <div>
       <header className="topbar">
         <div>
-          <p className="eyebrow">ERC Referral Coordination</p>
+          <p className="eyebrow">{t("agency.eyebrow")}</p>
           <h1>{t("agency.title")}</h1>
         </div>
-        <Link className="topbar-link" href="/">Work queues</Link>
+        <Link className="topbar-link" href="/">{t("patients.workQueues")}</Link>
       </header>
 
       <aside className="notice" role="status">
-        Prototype data only. Names and IDs are synthetic and must be removed before
-        operational use.
+        {t("agency.prototype")}
       </aside>
 
       <section className="intake-grid">
@@ -76,7 +75,7 @@ export default async function AgencyPage() {
                     <td>{referral.patientId}</td>
                     <td>{referral.services.join(", ")}</td>
                     <td>{referral.severity}</td>
-                    <td><span className="status-ready">Ready</span></td>
+                    <td><span className="status-ready">{t("agency.ready")}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -87,25 +86,22 @@ export default async function AgencyPage() {
             <button type="button" disabled>{t("agency.copy")}</button>
             <button type="button" disabled>{t("agency.confirm")}</button>
           </div>
-          <p className="muted">
-            Persistence and environment-backed dispatch confirmation are available
-            when Supabase is configured.
-          </p>
+          <p className="muted">{t("agency.persistence")}</p>
         </article>
 
         <article className="panel">
           <h2>{t("agency.import")}</h2>
           <form className="intake-form">
             <label>
-              Patient ID
+              {t("table.patientId")}
               <input name="patientId" placeholder="DEMO-1001" />
             </label>
             <label>
-              Hospital or agency
-              <input name="hospital" placeholder="Synthetic hospital" />
+              {t("agency.hospital")}
+              <input name="hospital" placeholder={t("agency.hospitalPlaceholder")} />
             </label>
             <label>
-              Appointment date
+              {t("agency.appointmentDate")}
               <input name="appointmentDate" type="date" />
             </label>
             <button type="button" disabled>{t("agency.previewImport")}</button>

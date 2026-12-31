@@ -146,10 +146,10 @@ export default async function ReviewsPage({ searchParams }: ReviewsPageProps) {
               {review.reviewed_at && (
                 <span>{new Date(review.reviewed_at).toLocaleString()}</span>
               )}
-              {review.reviewed_by && <span>Reviewed by: {review.reviewed_by}</span>}
+              {review.reviewed_by && <span>{t("reviews.reviewedBy")}: {review.reviewed_by}</span>}
             </article>
           ))}
-          {(decisionHistory ?? []).length === 0 && <p className="muted">No review decisions recorded.</p>}
+          {(decisionHistory ?? []).length === 0 && <p className="muted">{t("reviews.historyNone")}</p>}
         </div>
       </section>
     </div>

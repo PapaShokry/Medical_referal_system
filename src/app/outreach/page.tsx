@@ -6,15 +6,15 @@ const attempts = [
   {
     patient: "Synthetic Patient A",
     patientId: "DEMO-1001",
-    channel: "Phone",
-    outcome: "No answer",
+    channelKey: "outreach.channelPhone",
+    outcomeKey: "outreach.outcomeNoAnswer",
     when: "2026-12-31 09:40",
   },
   {
     patient: "Synthetic Patient B",
     patientId: "DEMO-1002",
-    channel: "WhatsApp",
-    outcome: "Sent - awaiting confirmation",
+    channelKey: "outreach.channelWhatsapp",
+    outcomeKey: "outreach.outcomeSent",
     when: "2026-12-31 10:05",
   },
 ] as const;
@@ -33,8 +33,7 @@ export default async function OutreachPage() {
       </header>
 
       <aside className="notice" role="status">
-        Prototype mode: all outreach records are synthetic. No patient messages are
-        sent automatically.
+        {t("outreach.prototype")}
       </aside>
 
       <section className="intake-grid">
@@ -42,10 +41,9 @@ export default async function OutreachPage() {
           <h2>{t("outreach.lock")}</h2>
           <p>
             <strong>Synthetic Patient B</strong> {t("outreach.lockBody")}
-            volunteer contact workflow.
           </p>
           <div className="status-row">
-            <span className="status-ready">Locked</span>
+            <span className="status-ready">{t("outreach.lockStatus")}</span>
             <span>{t("outreach.lockStarted")}</span>
           </div>
           <button type="button" disabled>{t("outreach.record")}</button>
@@ -59,7 +57,7 @@ export default async function OutreachPage() {
               <article className="patient-row" key={attempt.patientId}>
                 <strong>{attempt.patient}</strong>
                 <span>{attempt.patientId}</span>
-                <span>{attempt.channel}: {attempt.outcome}</span>
+                <span>{t(attempt.channelKey)}: {t(attempt.outcomeKey)}</span>
                 <span>{attempt.when}</span>
               </article>
             ))}

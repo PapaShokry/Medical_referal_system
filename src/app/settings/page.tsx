@@ -7,7 +7,7 @@ export default async function SettingsPage() {
   const t = translator(locale);
   return (
     <div>
-      <PageHeader eyebrow={t("dash.eyebrow")} title={t("settings.title")} />
+      <PageHeader eyebrow={t("dash.eyebrow")} title={t("settings.title")} backLabel={t("nav.dashboard")} />
       <section className="intake-grid">
         <article className="panel">
           <h2>{t("settings.display")}</h2>

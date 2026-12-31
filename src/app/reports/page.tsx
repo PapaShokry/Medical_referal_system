@@ -35,7 +35,7 @@ export default async function ReportsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow={t("dash.eyebrow")} title={t("reports.title")} />
+      <PageHeader eyebrow={t("dash.eyebrow")} title={t("reports.title")} backLabel={t("nav.dashboard")} />
       <section className="intake-grid">
         <article className="panel">
           <h2>{t("reports.heading")}</h2>
