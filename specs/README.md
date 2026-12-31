@@ -22,6 +22,6 @@ This package turns the source draft and resolved product decisions into implemen
 
 ## Source and decision basis
 
-The supplied [Medical Referral System draft](../Medical%20Referral%20System_draft%20for%20documentation.md) is the baseline for behaviors not contradicted by a resolved decision. The feature documents link to the relevant decision issues where a decision materially changes or constrains the draft.
+The supplied [Medical Referral System draft](../docs/source-draft.md) is the baseline for behaviors not contradicted by a resolved decision. The feature documents link to the relevant decision issues where a decision materially changes or constrains the draft.
 
 The package intentionally excludes application implementation, production service provisioning, real-patient-data processing, migration/cutover execution, deployment, and rollback procedures. Platform and data-volume statements in the shared references capture intended direction only; they do not authorize those operations.

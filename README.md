@@ -4,6 +4,24 @@ The Medical Referral System is an ERC Health and Care Department application for
 
 This repository contains an implementation-ready specification package and the start of a Next.js implementation. The application does not diagnose, prescribe, treat, or automatically message patients.
 
+## Working on this repository
+
+```bash
+npm ci && npm run verify   # lint, typecheck and tests, the same commands CI runs
+npm run dev                # local app
+```
+
+Start with `AGENTS.md` for how the repository is organised, `CONTRIBUTING.md` for the coding standards, `GLOSSARY.md` for the domain language, and `docs/` for architecture, deployment, verification and the decisions behind the design:
+
+- [Architecture](docs/architecture.md)
+- [Deployment and environment](docs/deployment.md)
+- [Verification: requirements and the tests that prove them](docs/verification.md)
+- [Decisions (ADRs)](docs/adr/)
+- [Security and data handling](SECURITY.md)
+- [Source draft](docs/source-draft.md)
+
+Brand assets are in `public/brand/`: `erc-logo-landscape.png` (750x281) and `erc-logo-highres.png` (2527x791).
+
 ## Documentation authority
 
 The resolved specification package is the primary implementation source:
@@ -16,7 +34,7 @@ The resolved specification package is the primary implementation source:
 6. [Security, privacy, audit, and recovery](specs/shared/security-privacy-recovery.md)
 7. [Verification and implementation handoff](specs/shared/verification-handoff.md)
 
-The supplied [source draft](<Medical Referral System_draft for documentation.md>) is the baseline for behavior not contradicted by resolved decisions. The feature specifications contain implementation constraints and testing decisions:
+The supplied [source draft](docs/source-draft.md) is the baseline for behavior not contradicted by resolved decisions. The feature specifications contain implementation constraints and testing decisions:
 
 - [Patient intake and identity](specs/features/patient-intake-and-identity.md)
 - [Referral lifecycle and queues](specs/features/referral-lifecycle-and-queues.md)
