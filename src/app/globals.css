@@ -2,6 +2,9 @@
   --red-900: #68131d;
   --red-800: #821824;
   --red-700: #9e1d2b;
+  /* Red as text and red as a fill need different values on a dark ground:
+     a fill carries white text, a link carries none. */
+  --accent-text: #9e1d2b;
   --red-100: #fdebec;
   --ink: #20242a;
   --muted: #565d6b;
@@ -203,7 +206,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .profile-menu-panel { position: absolute; right: 0; top: 44px; width: 210px; display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-card); box-shadow: var(--shadow); }
 .profile-menu-panel strong { font-size: 12px; }
 .profile-menu-panel span { color: var(--muted); font-size: 12px; }
-.profile-menu-panel a { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 8px; text-decoration: none; color: var(--red-700); font-size: 12px; }
+.profile-menu-panel a { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 8px; text-decoration: none; color: var(--accent-text); font-size: 12px; }
 .menu-button { display: none; }
 .drawer-backdrop { display: none; }
 
@@ -243,7 +246,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   background: var(--surface-card);
   box-shadow: 0 3px 14px rgb(31 35 41 / 4%);
 }
-.summary-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: var(--red-100); color: var(--red-700); font-weight: 800; }
+.summary-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: var(--red-100); color: var(--accent-text); font-weight: 800; }
 .summary-card div:last-child { display: grid; }
 .summary-label { color: var(--muted); font-size: 12px; }
 .summary-value { margin-top: 5px; font-size: 28px; line-height: 1; }
@@ -253,7 +256,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .recent-panel, .analytics-panel { min-height: 270px; padding: 18px; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; }
 .panel-heading h2 { margin: 0; font-size: 15px; }
-.panel-heading > a { color: var(--red-700); font-size: 12px; text-decoration: none; }
+.panel-heading > a { color: var(--accent-text); font-size: 12px; text-decoration: none; }
 .recent-list { margin-top: 10px; }
 .recent-row { min-height: 45px; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 9px; border-bottom: 1px solid var(--line-soft); }
 .recent-row:last-child { border-bottom: 0; }
@@ -466,7 +469,7 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   border-radius: 8px;
   font: inherit;
 }
-.login-form input:focus-visible { border-color: var(--red-700); }
+.login-form input:focus-visible { border-color: var(--accent-text); }
 .login-form .primary-button { justify-content: center; min-height: 44px; }
 .login-help { margin: 18px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .profile-signout {
@@ -474,7 +477,7 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   padding: 0;
   border: 0;
   background: none;
-  color: var(--red-700);
+  color: var(--accent-text);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
@@ -548,6 +551,7 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
     --red-900: #f3d3d7;
     --red-800: #f0bcc2;
     --red-700: #c9384c;
+    --accent-text: #f0a2ac;
     --red-100: #3a1b20;
     --ink: #e8eaee;
     --muted: #a3a9b6;
