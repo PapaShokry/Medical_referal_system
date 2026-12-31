@@ -71,9 +71,18 @@ describe("patient referral intake in the database", () => {
     expect(audit.rows.map((row) => row.action)).toContain("referral_created");
   });
 
-  it("refuses an intake without a patient ID", async () => {
+  it("generates the patient number when the intake supplies none", async () => {
     await database.asUser(VOLUNTEER_ID);
-    await expect(createReferral({ 1: "   " })).rejects.toThrow(/patient ID is required/);
+    await createReferral({ 1: "   " });
+    await database.asSystem();
+    const rows = await database.db.query<{ patient_id: string; palestinian_id: string }>(
+      "select patient_id, palestinian_id from public.patients order by created_at desc, patient_id desc limit 1",
+    );
+    expect(rows.rows).toHaveLength(1);
+    expect(rows.rows[0].patient_id).toMatch(/^ERC-\d{6}$/);
+    // The patient number identifies the patient; the Palestinian ID identifies
+    // the person on paper, and the two are no longer the same value.
+    expect(rows.rows[0].patient_id).not.toBe(rows.rows[0].palestinian_id);
   });
 
   it("refuses an intake with a severity outside the three allowed values", async () => {
