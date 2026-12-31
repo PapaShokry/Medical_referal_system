@@ -16,9 +16,9 @@ const navItems = [
   { href: "/?view=referrals", label: "Referrals", icon: "file" },
   { href: "/outreach", label: "Follow-ups", icon: "clock" },
   { href: "/agency", label: "Medical Centers", icon: "building" },
-  { href: "/agency", label: "Reports & Analytics", icon: "chart" },
-  { href: "/patients", label: "Settings", icon: "settings" },
-  { href: "/outreach", label: "Help & Support", icon: "help" },
+  { href: "/reports", label: "Reports & Analytics", icon: "chart" },
+  { href: "/settings", label: "Settings", icon: "settings" },
+  { href: "/support", label: "Help & Support", icon: "help" },
 ] as const;
 
 function NavIcon({ name }: { name: string }) {

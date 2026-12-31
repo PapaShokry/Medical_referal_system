@@ -35,4 +35,17 @@ describe("AppShell", () => {
     expect(html).toContain("Mona Hassan");
     expect(html).not.toContain("Authorized User");
   });
+
+  it("uses distinct operational destinations for primary navigation", () => {
+    const html = renderToStaticMarkup(
+      <AppShell pathname="/reports" role="volunteer" displayName="Test Volunteer">
+        <p>Reports</p>
+      </AppShell>,
+    );
+
+    expect(html).toContain('href="/agency"');
+    expect(html).toContain('href="/reports"');
+    expect(html).toContain('href="/settings"');
+    expect(html).toContain('href="/support"');
+  });
 });

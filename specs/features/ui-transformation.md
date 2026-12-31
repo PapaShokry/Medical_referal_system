@@ -140,6 +140,17 @@ Use the fewest externally observable seams needed:
 - Production service provisioning, real patient-data migration, deployment/cutover, custom-domain setup, Redis setup, or rollback procedures as UI implementation work.
 - A visual redesign that bypasses server authorization or RLS.
 
+## Implementation Status
+
+- Implemented: shared application shell, responsive sidebar/drawer behavior,
+  page header, dashboard shell, role-aware review destination, and distinct
+  route destinations for reports, settings, and support.
+- Remaining: real server-side dashboard and referral-table search/filter/sort/
+  pagination, complete Arabic presentation, real reports and settings behavior,
+  live agency exchange, booking and outreach persistence, review decisions,
+  lock recovery, attachment workflows, audit history, and route-level
+  English/Arabic/responsive/end-to-end verification.
+
 ## Further Notes
 
 The reference screenshot establishes the target hierarchy and density, but not exact copy, sample values, chart behavior, or implementation choices. It is not a source of real patient or referral data.
