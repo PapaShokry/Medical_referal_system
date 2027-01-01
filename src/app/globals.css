@@ -626,15 +626,17 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
 .file-field input[type="file"] { position: absolute; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; }
 .file-field:focus-within { outline: 2px solid var(--red-700); outline-offset: 2px; }
 
-/* The agency table's columns: without widths the narrow first column squeezed
-   and its checkbox sat on top of the patient's name at phone width. */
+/* The agency table's columns hold their own widths, so a long service name
+   wraps inside its column instead of pushing into the priority column. */
 .agency-table th:nth-child(1), .agency-table td:nth-child(1) { width: 56px; text-align: center; }
 .agency-table th:nth-child(3), .agency-table td:nth-child(3) { width: 108px; }
 .agency-table th:nth-child(5), .agency-table td:nth-child(5) { width: 92px; }
 .agency-table th:nth-child(6), .agency-table td:nth-child(6) { width: 116px; }
-.agency-table input[type="checkbox"] { max-width: 100%; }
-@media (max-width: 700px) {
-  .agency-table th:nth-child(1), .agency-table td:nth-child(1) { width: 40px; }
-  .agency-table th:nth-child(5), .agency-table td:nth-child(5),
-  .agency-table th:nth-child(6), .agency-table td:nth-child(6) { width: 80px; }
+
+/* Below 900px every row is a card and the first cell is pinned to its top
+   corner. In the agency table that cell is the checkbox, which then sat on top
+   of the patient's name; the name now leaves room for it. */
+@media (max-width: 900px) {
+  .agency-table td:first-child { padding: 0; right: 10px; top: 12px; }
+  .agency-table td:nth-child(2) { padding-inline-end: 36px; }
 }
