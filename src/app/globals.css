@@ -625,3 +625,16 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
 .file-field { position: relative; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; background: var(--surface-card); font-weight: 750; cursor: pointer; }
 .file-field input[type="file"] { position: absolute; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; }
 .file-field:focus-within { outline: 2px solid var(--red-700); outline-offset: 2px; }
+
+/* The agency table's columns: without widths the narrow first column squeezed
+   and its checkbox sat on top of the patient's name at phone width. */
+.agency-table th:nth-child(1), .agency-table td:nth-child(1) { width: 56px; text-align: center; }
+.agency-table th:nth-child(3), .agency-table td:nth-child(3) { width: 108px; }
+.agency-table th:nth-child(5), .agency-table td:nth-child(5) { width: 92px; }
+.agency-table th:nth-child(6), .agency-table td:nth-child(6) { width: 116px; }
+.agency-table input[type="checkbox"] { max-width: 100%; }
+@media (max-width: 700px) {
+  .agency-table th:nth-child(1), .agency-table td:nth-child(1) { width: 40px; }
+  .agency-table th:nth-child(5), .agency-table td:nth-child(5),
+  .agency-table th:nth-child(6), .agency-table td:nth-child(6) { width: 80px; }
+}
