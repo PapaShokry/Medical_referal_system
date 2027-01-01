@@ -1,5 +1,6 @@
 import { DateField } from "@/components/date-field";
 import { allowedActions } from "@/lib/lifecycle";
+import { uploadReportScan } from "./scan-actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -110,6 +111,28 @@ export default async function ReferralPage({
     .sort((left, right) => left.appointment_date.localeCompare(right.appointment_date))[0];
 
   /** The stored origin is a machine word; the screen shows what it means. */
+  const { data: scanRows } = await supabase
+    .from("report_scans")
+    .select("id, storage_path, file_name, mime_type, byte_size, created_at")
+    .eq("referral_id", id)
+    .order("created_at", { ascending: false });
+
+  // Fifteen minutes, per the spec: long enough to open, short enough that a
+  // copied link stops working.
+  const scans = await Promise.all(
+    (scanRows ?? []).map(async (scan) => {
+      const { data: signed } = await supabase.storage
+        .from("erc-medical-reports")
+        .createSignedUrl(scan.storage_path as string, 900);
+      return {
+        id: scan.id as string,
+        name: scan.file_name as string,
+        size: scan.byte_size as number | null,
+        url: signed?.signedUrl ?? null,
+      };
+    }),
+  );
+
   // Only the transitions that are legal where this referral sits are offered.
   const actions = allowedActions(referral.queue as string);
 
@@ -203,6 +226,33 @@ export default async function ReferralPage({
             <label>{t("referral.newDue")}<DateField name="due_date" placeholder={t("form.dateFormat")} /></label>
             <button type="submit">{t("referral.apply")}</button>
           </form>
+        </article>
+
+        <article className="panel">
+          <div className="panel-heading"><h2>{t("referral.scans")}</h2></div>
+          {scans.length ? (
+            <ul className="support-links">
+              {scans.map((scan) => (
+                <li key={scan.id}>
+                  {scan.url ? (
+                    <a href={scan.url} target="_blank" rel="noreferrer">{scan.name}</a>
+                  ) : (
+                    scan.name
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">{t("referral.noScans")}</p>
+          )}
+          <form action={uploadReportScan.bind(null, id)} className="intake-form" encType="multipart/form-data">
+            <label>
+              {t("referral.uploadScan")}
+              <input type="file" name="scan" accept="application/pdf,image/png,image/jpeg,image/webp,image/heic" required />
+            </label>
+            <button type="submit">{t("referral.upload")}</button>
+          </form>
+          <p className="muted">{t("referral.scansNote")}</p>
         </article>
 
         <article className="panel analytics-panel">
