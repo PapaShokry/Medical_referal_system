@@ -638,5 +638,5 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
    of the patient's name; the name now leaves room for it. */
 @media (max-width: 900px) {
   .agency-table td:first-child { padding: 0; right: 10px; top: 12px; }
-  .agency-table td:nth-child(2) { padding-inline-end: 36px; }
+  .agency-table td:nth-child(2) { padding-inline-start: 36px; }
 }
