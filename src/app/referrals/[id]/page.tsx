@@ -3,6 +3,8 @@ import { allowedActions } from "@/lib/lifecycle";
 import { uploadReportScan } from "./scan-actions";
 import { recordServiceOutcome } from "./service-actions";
 import { SERVICE_OUTCOMES } from "@/lib/services";
+import { HEALTH_STATUSES } from "@/lib/follow-up";
+import { recordFollowUpCheck } from "./follow-up-actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -232,6 +234,36 @@ export default async function ReferralPage({
             <button type="submit">{t("referral.apply")}</button>
           </form>
         </article>
+
+        {referral.queue === "Follow-Up" && (
+          <article className="panel">
+            <div className="panel-heading"><h2>{t("referral.survey")}</h2></div>
+            <p className="muted">{t("referral.surveyBody")}</p>
+            <form action={recordFollowUpCheck.bind(null, id)} className="intake-form">
+              <label>
+                {t("referral.healthStatus")}
+                <select name="healthStatus" defaultValue="Better">
+                  {HEALTH_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {t(`referral.health.${status}` as never)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="checkbox-row">
+                <input type="checkbox" name="needsMoreCare" />
+                {t("referral.needsMoreCare")}
+              </label>
+              <label>
+                {t("referral.nextFollowup")}
+                <DateField name="nextFollowupDate" placeholder={t("form.dateFormat")} />
+              </label>
+              <label>{t("referral.complaints")}<textarea name="complaints" rows={2} maxLength={500} /></label>
+              <label>{t("referral.notes")}<textarea name="notes" rows={2} maxLength={500} /></label>
+              <button type="submit">{t("referral.saveSurvey")}</button>
+            </form>
+          </article>
+        )}
 
         <article className="panel">
           <div className="panel-heading"><h2>{t("referral.scans")}</h2></div>
