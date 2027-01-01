@@ -554,9 +554,10 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
 
 /* Dark theme. The same token names, re-measured so text keeps its contrast on a
    dark ground: nothing in a component changes, because no component knows a
-   colour. The system preference decides; there is no toggle yet. */
-@media (prefers-color-scheme: dark) {
-  :root {
+   colour. The head script resolves the choice before the first paint, so the
+   attribute is always present: system, light and dark all end up here. */
+:root[data-theme="dark"] {
+
     --red-900: #1a0f11;
     --red-800: #7d1a26;
     --red-700: #c9384c;
@@ -589,7 +590,6 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
     --success-text: #9fe0c2;
     --focus-ring: 0 0 0 2px #121316, 0 0 0 4px var(--red-700);
     --shadow: 0 8px 28px rgb(0 0 0 / 45%);
-  }
 }
 
 /* Outreach: the call list. One card per patient, the reason on the card so a

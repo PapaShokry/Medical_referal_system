@@ -6,6 +6,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LOCALE_COOKIE, translator, type Locale } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n/messages";
+import {
+  THEME_COOKIE,
+  nextThemePreference,
+  type ThemePreference,
+} from "@/lib/theme";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -13,6 +18,7 @@ type AppShellProps = {
   role?: "volunteer" | "system_lead";
   displayName?: string;
   locale?: Locale;
+  theme?: ThemePreference;
   signOutAction?: () => Promise<void>;
 };
 
@@ -52,6 +58,7 @@ export function AppShell({
   role = "volunteer",
   displayName,
   locale = "ar",
+  theme = "system",
   signOutAction,
 }: AppShellProps) {
   const t = translator(locale);
@@ -65,6 +72,22 @@ export function AppShell({
   function switchLanguage() {
     const next: Locale = locale === "ar" ? "en" : "ar";
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    router.refresh();
+  }
+
+  /**
+   * Steps system -> light -> dark. The attribute is set here so the change is
+   * immediate, and the refresh carries the new cookie into the next page.
+   */
+  function switchTheme() {
+    const next = nextThemePreference(theme);
+    document.cookie = `${THEME_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    const systemDark =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const applied = next === "system" ? (systemDark ? "dark" : "light") : next;
+    document.documentElement.setAttribute("data-theme", applied);
+    document.documentElement.style.colorScheme = applied;
     router.refresh();
   }
 
@@ -146,6 +169,21 @@ export function AppShell({
             <span className="header-greeting">{t("shell.welcome", { name: resolvedName })}</span>
             <button type="button" className="language-button" onClick={switchLanguage} lang={locale === "ar" ? "en" : "ar"}>
               {t("shell.language")}
+            </button>
+            <button
+              type="button"
+              className="icon-button theme-button"
+              onClick={switchTheme}
+              aria-label={t("shell.theme.toggle", { theme: t(`shell.theme.${theme}` as never) })}
+              title={t("shell.theme.toggle", { theme: t(`shell.theme.${theme}` as never) })}
+            >
+              {theme === "dark" ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8" /></svg>
+              ) : theme === "light" ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none" /></svg>
+              )}
             </button>
             <button type="button" className="icon-button" aria-label={t("shell.notifications")}>
               <span className="notification-dot" />

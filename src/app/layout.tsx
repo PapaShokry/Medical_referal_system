@@ -5,6 +5,7 @@ import { LOCALE_COOKIE, direction, resolveLocale, translator } from "@/lib/i18n"
 import { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 import { signOut } from "@/app/login/actions";
+import { THEME_COOKIE, THEME_INIT_SCRIPT, appliedTheme, resolveTheme } from "@/lib/theme";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
@@ -35,6 +36,7 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const cookieStore = await cookies();
   const locale = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value);
+  const theme = resolveTheme(cookieStore.get(THEME_COOKIE)?.value);
   const t = translator(locale);
   let role: "volunteer" | "system_lead" = "volunteer";
   let displayName = locale === "ar" ? "مستخدم مصرح" : "Authorized User";
@@ -73,7 +75,10 @@ export default async function RootLayout({
   // The sign-in page is the one screen that must not sit inside the shell.
   if (!signedIn) {
     return (
-      <html lang={locale} dir={direction(locale)}>
+      <html lang={locale} dir={direction(locale)} data-theme={appliedTheme(theme)} suppressHydrationWarning>
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        </head>
         <body>{children}</body>
       </html>
     );
@@ -81,7 +86,10 @@ export default async function RootLayout({
 
   if (!hasAccess) {
     return (
-      <html lang={locale} dir={direction(locale)}>
+      <html lang={locale} dir={direction(locale)} data-theme={appliedTheme(theme)} suppressHydrationWarning>
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        </head>
         <body>
           <div className="login-page">
             <div className="login-card" role="alert">
@@ -98,9 +106,12 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang={locale} dir={direction(locale)}>
+    <html lang={locale} dir={direction(locale)} data-theme={appliedTheme(theme)} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
-        <AppShell pathname="/" role={role} displayName={displayName} locale={locale} signOutAction={signOut}>
+        <AppShell pathname="/" role={role} displayName={displayName} locale={locale} theme={theme} signOutAction={signOut}>
           {children}
         </AppShell>
       </body>
