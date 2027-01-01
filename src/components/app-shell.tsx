@@ -23,6 +23,7 @@ const navItems = [
   { href: "/outreach", label: "nav.followups", icon: "clock" },
   { href: "/agency", label: "nav.centers", icon: "building" },
   { href: "/reports", label: "nav.reports", icon: "chart" },
+  { href: "/missing", label: "nav.missing", icon: "users" },
   { href: "/settings", label: "nav.settings", icon: "settings" },
   { href: "/support", label: "nav.support", icon: "help" },
 ] as const satisfies ReadonlyArray<{ href: string; label: MessageKey; icon: string }>;
