@@ -318,6 +318,11 @@ export const messages = {
     "shell.role.systemLead": "System Lead",
 
     "nav.dashboard": "Dashboard",
+    "error.eyebrow": "Something went wrong",
+    "error.title": "This screen could not load",
+    "error.body": "The page hit an error. Your data was not changed. Try again, or go back to the dashboard.",
+    "error.retry": "Try again",
+    "error.reference": "Reference",
     "nav.patients": "Patient Registry",
     "nav.referrals": "Referrals",
     "nav.followups": "Follow-ups",
@@ -781,6 +786,11 @@ export const messages = {
     "shell.role.systemLead": "مسؤول النظام",
 
     "nav.dashboard": "لوحة التحكم",
+    "error.eyebrow": "حدث خطأ",
+    "error.title": "تعذر تحميل هذه الشاشة",
+    "error.body": "حدث خطأ أثناء تحميل الصفحة، ولم تتغير بياناتك. حاول مرة أخرى أو ارجع إلى لوحة التحكم.",
+    "error.retry": "حاول مرة أخرى",
+    "error.reference": "المرجع",
     "nav.patients": "سجل المرضى",
     "nav.referrals": "الإحالات",
     "nav.followups": "المتابعات",

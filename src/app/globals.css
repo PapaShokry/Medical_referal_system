@@ -668,3 +668,34 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   .agency-table td:first-child { padding: 0; right: 10px; top: 12px; }
   .agency-table td:nth-child(2) { padding-inline-start: 36px; }
 }
+
+/* Route skeletons. They hold the shape of the screen while it loads, so the
+   page does not jump when the data lands. */
+.skeleton-line, .skeleton-block, .skeleton-circle, .skeleton-card {
+  display: block;
+  background: var(--surface-sunken);
+  border-radius: 6px;
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+.skeleton-line { height: 12px; width: 100%; }
+.skeleton-line.is-eyebrow { width: 120px; height: 10px; margin-bottom: 10px; }
+.skeleton-line.is-title { width: 220px; height: 26px; }
+.skeleton-line.is-short { width: 40%; }
+.skeleton-line.is-medium { width: 65%; }
+.skeleton-line.is-long { width: 85%; }
+.skeleton-block { width: 140px; height: 40px; border-radius: 8px; }
+.skeleton-circle { width: 40px; height: 40px; border-radius: 50%; flex: 0 0 auto; }
+.skeleton-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-card); padding: 16px; display: flex; gap: 12px; align-items: center; animation: none; }
+.skeleton-card > .skeleton-line, .skeleton-card > .skeleton-circle { animation: skeleton-pulse 1.6s ease-in-out infinite; }
+.skeleton-card-body { display: grid; gap: 8px; flex: 1; }
+.skeleton-row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.skeleton-row-text { display: grid; gap: 8px; flex: 1; }
+.skeleton-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 16px; }
+@keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line, .skeleton-block, .skeleton-circle, .skeleton-card > * { animation: none; }
+}
+.error-boundary { min-height: 60vh; display: grid; place-items: center; padding: 24px; }
+.error-card { max-width: 520px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-card); padding: 28px; box-shadow: var(--shadow); }
+.error-card h1 { margin: 6px 0 10px; font-size: 22px; }
+.error-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
