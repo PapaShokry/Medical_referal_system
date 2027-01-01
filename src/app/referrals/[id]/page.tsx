@@ -1,6 +1,8 @@
 import { DateField } from "@/components/date-field";
 import { allowedActions } from "@/lib/lifecycle";
 import { uploadReportScan } from "./scan-actions";
+import { recordServiceOutcome } from "./service-actions";
+import { SERVICE_OUTCOMES } from "@/lib/services";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -281,6 +283,17 @@ export default async function ReferralPage({
                 <div className="patient-row" key={service.id}>
                   <strong>{service.name}</strong>
                   <span>{service.pending ? t("referral.servicePending") : service.outcome || t("referral.serviceCompleted")}</span>
+                  <form action={recordServiceOutcome.bind(null, id)}>
+                    <input type="hidden" name="serviceId" value={service.id} />
+                    <select name="outcome" defaultValue={service.pending ? "Pending" : service.outcome || "Completed"}>
+                      {SERVICE_OUTCOMES.map((outcome) => (
+                        <option key={outcome} value={outcome}>
+                          {t(`referral.serviceOutcome.${outcome}` as never)}
+                        </option>
+                      ))}
+                    </select>
+                    <button type="submit">{t("referral.saveService")}</button>
+                  </form>
                 </div>
               ))}
             </div>
