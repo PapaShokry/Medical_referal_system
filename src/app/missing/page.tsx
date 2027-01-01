@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { createClient } from "@/lib/supabase/server";
 import { LOCALE_COOKIE, formatNumber, resolveLocale, translator } from "@/lib/i18n";
 import { countByField, missingRows, type MissingPatient } from "@/lib/missing-data";
 import { requireApplicationUser } from "@/lib/session";
