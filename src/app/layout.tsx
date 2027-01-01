@@ -53,20 +53,17 @@ export default async function RootLayout({
       data: { user },
     } = await supabase.auth.getUser();
     signedIn = Boolean(user);
-    if (user && !user.is_anonymous) {
-      const { data: profile } = await supabase
-        .from("application_users")
-        .select("id")
-        .eq("id", user.id)
-        .maybeSingle();
-      hasAccess = Boolean(profile);
-    }
     if (user) {
+      // One lookup for the profile: the row's presence is the access check, and
+      // it carries the role and the name the shell shows.
       const { data } = await supabase
         .from("application_users")
-        .select("role, display_name")
+        .select("id, role, display_name")
         .eq("id", user.id)
         .maybeSingle();
+      // An anonymous session has no application row by design; a named one
+      // without a row is an account that was never provisioned.
+      hasAccess = user.is_anonymous ? true : Boolean(data);
       if (data?.role === "system_lead") role = "system_lead";
       if (data?.display_name) displayName = data.display_name;
     }
