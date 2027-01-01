@@ -609,3 +609,19 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
 @media (max-width: 620px) {
   .settings-facts > div { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* The agency export form: the format choices were sitting on one line with the
+   radio dots between them, reading as a single run-on sentence, and the send
+   button touched the table above it. */
+.actions { display: grid; gap: 10px; justify-items: start; margin-top: 16px; }
+.actions .inline-choice { display: inline-flex; align-items: center; gap: 8px; }
+.actions .primary-button { margin-top: 4px; }
+
+/* The agency table: long service strings used to run into the next column. */
+.agency-table { table-layout: fixed; width: 100%; }
+.agency-table td, .agency-table th { overflow-wrap: anywhere; vertical-align: top; }
+
+/* A file field that speaks the page's language instead of the browser's. */
+.file-field { position: relative; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; background: var(--surface-card); font-weight: 750; cursor: pointer; }
+.file-field input[type="file"] { position: absolute; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; }
+.file-field:focus-within { outline: 2px solid var(--red-700); outline-offset: 2px; }

@@ -128,7 +128,7 @@ export default async function AgencyPage() {
             ) : (
               <form method="get" action="/agency/export">
                 <div className="table-wrap">
-                  <table>
+                  <table className="agency-table">
                     <thead>
                       <tr>
                         <th scope="col">{t("agency.select")}</th>
