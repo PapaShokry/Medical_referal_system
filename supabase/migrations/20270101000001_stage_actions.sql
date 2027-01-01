@@ -165,9 +165,17 @@ begin
     raise exception 'Unsupported referral stage action';
   end if;
 
-  insert into public.audit_events (actor_id, entity_type, entity_id, action, details)
+  insert into public.audit_events (
+    actor_id, entity_type, entity_id, action, previous_value, new_value, reason
+  )
   values (
-    (select auth.uid()), 'referral', p_referral_id, 'stage_' || p_action, p_details
+    (select auth.uid()),
+    'referral',
+    p_referral_id::text,
+    'stage_' || p_action,
+    jsonb_build_object('queue', v_queue),
+    jsonb_build_object('queue', coalesce(v_target, v_queue), 'details', p_details),
+    v_reason
   );
 end;
 $$;

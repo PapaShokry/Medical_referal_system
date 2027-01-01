@@ -8,6 +8,23 @@ import { LOCALE_COOKIE, formatDate, resolveLocale, translator } from "@/lib/i18n
 import { describeChange, snapshotLines } from "@/lib/snapshot-view";
 import { applyReferralLifecycleAction } from "./actions";
 
+/**
+ * The database refuses a transition with a short English sentence. These are the
+ * ones a volunteer can actually meet; anything else still shows as it came, so a
+ * new refusal is visible rather than silent.
+ */
+const ACTION_ERRORS: Record<string, string> = {
+  "A written reason is required to move a referral": "referral.error.needsReason",
+  "The name of the person who confirmed is required": "referral.error.needsConfirmer",
+  "A next follow-up date is required after attendance": "referral.error.needsFollowUp",
+  "A reason is required when the patient did not attend": "referral.error.needsMissReason",
+  "A hospital and a new date are required": "referral.error.needsNewBooking",
+  "A missed appointment goes to Follow-Up or Waiting for New Date": "referral.error.badMissTarget",
+  "A written closure reason is required": "referral.error.needsClosureReason",
+  "A closure reason is required": "referral.error.needsClosureReason",
+  "Only Closed referrals may be reopened": "referral.error.onlyClosedReopens",
+};
+
 type ReferralPageProps = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string; updated?: string }>;
@@ -142,7 +159,11 @@ export default async function ReferralPage({
           )}
         </article>
       </section>
-      {search.error && <aside className="notice" role="alert">{search.error}</aside>}
+      {search.error && (
+        <aside className="notice" role="alert">
+          {ACTION_ERRORS[search.error] ? t(ACTION_ERRORS[search.error] as never) : search.error}
+        </aside>
+      )}
       {search.updated && <aside className="success" role="status">{t("referral.updated")}</aside>}
 
       <section className="dashboard-panels">

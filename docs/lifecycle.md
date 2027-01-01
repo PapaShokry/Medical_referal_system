@@ -21,3 +21,22 @@ Two rules from the spec are worth stating here because they are easy to lose:
 - A patient who did not attend goes to Follow-Up with a reason, or to Waiting for
   a New Date through the transfer action. The spec allows both, so the screen
   asks which rather than choosing.
+
+## What the walk proved
+
+Driven on the live site as a volunteer, on a temporary referral that was then
+deleted with everything hanging off it (bookings, attempts, audit rows, review
+request, services, patient):
+
+dispatch confirmed → booking committed (hospital and date, one booking row) →
+WhatsApp marked sent → patient confirmed by name (an attempt recorded) →
+attended with a next follow-up date → follow-up check moved the due date →
+transferred to Waiting for a New Date with a reason → agency check added a
+second booking revision and moved it back → close, which files a closure review
+request for a System Lead rather than closing on the spot.
+
+Each step wrote its audit event and each step left the record on the queue the
+table says. Two refusals were exercised too: a transition offered from the wrong
+queue is not shown at all, and a transfer without a reason is refused by the
+database and the refusal is shown in the volunteer's language rather than as the
+database's English sentence.

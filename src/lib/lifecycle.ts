@@ -54,7 +54,9 @@ export const LIFECYCLE: Record<LifecycleAction, LifecycleRule> = {
   },
   commit_booking: {
     action: "commit_booking",
-    from: ["Awaiting Booking", "Ready to Send"],
+    // S06: a booking is committed from Awaiting Booking, which is where a
+    // dispatched referral sits. The database refuses it anywhere else.
+    from: ["Awaiting Booking"],
     to: "Awaiting Patient Notification",
     requires: ["hospital", "appointment_date"],
     stays: false,
