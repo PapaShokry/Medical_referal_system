@@ -413,6 +413,14 @@ html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
   .summary-icon { flex: 0 0 auto; }
 }
 
+@media (max-width: 620px) {
+  /* The page title keeps a line of its own. Beside the action buttons at phone
+     width it broke mid-phrase ("تسجيل" over "المرضى"), which reads as cramped. */
+  .page-heading { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+  .page-heading > div:first-child { flex: 1 1 100%; min-width: 0; }
+  .page-heading h1 { font-size: 22px; }
+}
+
 @media (max-width: 420px) {
   .page-heading { flex-wrap: wrap; gap: 12px; }
 }
