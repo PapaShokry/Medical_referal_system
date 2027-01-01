@@ -99,7 +99,10 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
           <p className="eyebrow">{t("patients.eyebrow")}</p>
           <h1>{t("patients.title")}</h1>
         </div>
-        <Link className="topbar-link" href="/">{t("patients.workQueues")}</Link>
+        <div className="table-controls">
+          <Link className="topbar-link" href="/referrals/outside">{t("outside.title")}</Link>
+          <Link className="topbar-link" href="/">{t("patients.workQueues")}</Link>
+        </div>
       </header>
 
       {!configured && (
