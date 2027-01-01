@@ -68,3 +68,57 @@ describe("what an action needs", () => {
     expect(missingFields("appointment_unreached", {})).toEqual([]);
   });
 });
+
+describe("wiring", () => {
+  it("routes the eight stage actions to their own function and the rest to the original", async () => {
+    const { usesStageFunction, LIFECYCLE_ACTIONS } = await import("./lifecycle");
+    const stage = LIFECYCLE_ACTIONS.filter((action) => usesStageFunction(action));
+    expect(stage.sort()).toEqual(
+      [
+        "mark_sent",
+        "confirm_notification",
+        "appointment_unreached",
+        "attended",
+        "did_not_attend",
+        "agency_check",
+        "follow_up_check",
+        "transfer_queue",
+      ].sort(),
+    );
+    for (const action of ["confirm_dispatch", "commit_booking", "postpone", "close", "reopen"]) {
+      expect(usesStageFunction(action as never)).toBe(false);
+    }
+  });
+
+  it("never offers an action from a queue the table excludes", async () => {
+    const { allowedActions, LIFECYCLE, LIFECYCLE_ACTIONS } = await import("./lifecycle");
+    const queues = [
+      "Ready to Send",
+      "Awaiting Booking",
+      "Awaiting Patient Notification",
+      "Appointment Reminders",
+      "Follow-Up",
+      "Waiting for New Date",
+      "Closed",
+    ];
+    for (const queue of queues) {
+      for (const action of allowedActions(queue)) {
+        expect(LIFECYCLE[action].from).toContain(queue);
+      }
+      for (const action of LIFECYCLE_ACTIONS) {
+        if (!LIFECYCLE[action].from.includes(queue as never)) {
+          expect(allowedActions(queue)).not.toContain(action);
+        }
+      }
+    }
+  });
+
+  it("has a label for every action in both languages", async () => {
+    const { messages } = await import("./i18n/messages");
+    const { LIFECYCLE_ACTIONS } = await import("./lifecycle");
+    for (const action of LIFECYCLE_ACTIONS) {
+      expect(messages.en[`referral.action.${action}` as never]).toBeTruthy();
+      expect(messages.ar[`referral.action.${action}` as never]).toBeTruthy();
+    }
+  });
+});

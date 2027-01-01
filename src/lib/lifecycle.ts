@@ -154,6 +154,26 @@ export const LIFECYCLE: Record<LifecycleAction, LifecycleRule> = {
 
 export const LIFECYCLE_ACTIONS = Object.keys(LIFECYCLE) as LifecycleAction[];
 
+/**
+ * Which database function runs the action. The five actions in use before the
+ * stage actions existed keep their own function, so a working transition is not
+ * rewritten just because it has neighbours now.
+ */
+const STAGE_ACTIONS: LifecycleAction[] = [
+  "mark_sent",
+  "confirm_notification",
+  "appointment_unreached",
+  "attended",
+  "did_not_attend",
+  "agency_check",
+  "follow_up_check",
+  "transfer_queue",
+];
+
+export function usesStageFunction(action: LifecycleAction): boolean {
+  return STAGE_ACTIONS.includes(action);
+}
+
 export function allowedActions(queue: string): LifecycleAction[] {
   return LIFECYCLE_ACTIONS.filter((action) => LIFECYCLE[action].from.includes(queue as Queue));
 }

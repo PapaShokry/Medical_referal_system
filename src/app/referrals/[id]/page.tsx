@@ -1,4 +1,5 @@
 import { DateField } from "@/components/date-field";
+import { allowedActions } from "@/lib/lifecycle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -92,6 +93,9 @@ export default async function ReferralPage({
     .sort((left, right) => left.appointment_date.localeCompare(right.appointment_date))[0];
 
   /** The stored origin is a machine word; the screen shows what it means. */
+  // Only the transitions that are legal where this referral sits are offered.
+  const actions = allowedActions(referral.queue as string);
+
   const sourceLabel = (value: string) => {
     const key = `referral.source.${value}`;
     const label = t(key as never) as unknown as string;
@@ -147,18 +151,22 @@ export default async function ReferralPage({
           <form action={applyReferralLifecycleAction.bind(null, id)} className="intake-form">
             <label>
               {t("referral.actionLabel")}
-              <select name="action" defaultValue="confirm_dispatch">
-                <option value="confirm_dispatch">{t("referral.action.confirm_dispatch")}</option>
-                <option value="commit_booking">{t("referral.action.commit_booking")}</option>
-                <option value="postpone">{t("referral.action.postpone")}</option>
-                <option value="close">{t("referral.action.close")}</option>
-                <option value="reopen">{t("referral.action.reopen")}</option>
+              <select name="action" defaultValue={actions[0]}>
+                {actions.map((action) => (
+                  <option key={action} value={action}>
+                    {t(`referral.action.${action}` as never)}
+                  </option>
+                ))}
               </select>
             </label>
             <label>{t("referral.hospital")}<input name="hospital" /></label>
             <label>{t("referral.appointment")}<DateField name="appointment_date" placeholder={t("form.dateFormat")} /></label>
             <label>{t("referral.postponeDate")}<DateField name="new_date" placeholder={t("form.dateFormat")} /></label>
+            <label>{t("referral.nextFollowup")}<DateField name="next_followup_date" placeholder={t("form.dateFormat")} /></label>
+            <label>{t("referral.confirmerName")}<input name="confirmer_name" maxLength={120} /></label>
+            <label>{t("referral.confirmerRelationship")}<input name="confirmer_relationship" maxLength={120} /></label>
             <label>{t("referral.reason")}<textarea name="reason" rows={3} /></label>
+            <label>{t("referral.notes")}<textarea name="details" rows={2} maxLength={500} /></label>
             <label>
               {t("referral.targetQueue")}
               <select name="target_queue" defaultValue="">
