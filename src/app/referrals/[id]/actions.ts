@@ -43,6 +43,9 @@ export async function applyReferralLifecycleAction(
 
   // The action itself decides which function runs it: the five original
   // transitions keep their own, the eight stage transitions have their own.
+  // The version the page was rendered with: if the row has moved on, the
+  // database refuses rather than overwriting somebody else's work.
+  const expectedVersion = Number(formData.get("expectedVersion") ?? "");
   const stage = usesStageFunction(action);
   const { error } = await supabase.rpc(
     stage ? "apply_referral_stage_action" : "apply_referral_lifecycle_action",
@@ -50,6 +53,7 @@ export async function applyReferralLifecycleAction(
       p_referral_id: referralId,
       p_action: action,
       p_details: details,
+      p_expected_version: Number.isFinite(expectedVersion) ? expectedVersion : null,
     },
   );
 

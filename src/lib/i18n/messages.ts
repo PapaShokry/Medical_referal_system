@@ -253,6 +253,7 @@ export const messages = {
     "referral.error.badMissTarget": "A missed appointment goes to Follow-up or to Waiting for a new date.",
     "referral.error.needsClosureReason": "Write the closure reason.",
     "referral.error.onlyClosedReopens": "Only a closed referral can be reopened.",
+    "referral.error.stale": "Someone else changed this referral while you were working on it. The page has been reloaded: check the current state and try again.",
 
     "referral.action.mark_sent": "Mark WhatsApp sent",
     "referral.action.confirm_notification": "Patient confirmed the appointment",
@@ -694,6 +695,7 @@ export const messages = {
     "referral.error.badMissTarget": "الموعد الفائت ينتقل إلى المتابعة أو إلى انتظار موعد جديد.",
     "referral.error.needsClosureReason": "اكتب سبب الإغلاق.",
     "referral.error.onlyClosedReopens": "لا يُعاد فتح إلا إحالة مغلقة.",
+    "referral.error.stale": "غيّر أحدهم هذه الإحالة أثناء عملك عليها. أُعيد تحميل الصفحة: راجع الحالة ثم أعد المحاولة.",
 
     "referral.action.mark_sent": "تسجيل إرسال رسالة واتساب",
     "referral.action.confirm_notification": "أكّد المريض الموعد",

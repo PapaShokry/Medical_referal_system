@@ -24,6 +24,8 @@ const ACTION_ERRORS: Record<string, string> = {
   "A written closure reason is required": "referral.error.needsClosureReason",
   "A closure reason is required": "referral.error.needsClosureReason",
   "Only Closed referrals may be reopened": "referral.error.onlyClosedReopens",
+  "Someone else changed this referral while you were working on it. Reload the page and check the current state.":
+    "referral.error.stale",
 };
 
 type ReferralPageProps = {
@@ -63,7 +65,7 @@ export default async function ReferralPage({
   const supabase = await createClient();
   const { data: referral } = await supabase
     .from("referrals")
-    .select("id, queue, severity, due_at, intake_snapshot, created_at, updated_at, patients(id, patient_id, name), bookings(id, hospital, appointment_date, revision), requested_services(id, name, outcome, pending)")
+    .select("id, queue, severity, due_at, version, intake_snapshot, created_at, updated_at, patients(id, patient_id, name), bookings(id, hospital, appointment_date, revision), requested_services(id, name, outcome, pending)")
     .eq("id", id)
     .maybeSingle();
 
@@ -193,6 +195,7 @@ export default async function ReferralPage({
         <article className="panel recent-panel">
           <div className="panel-heading"><h2>{t("referral.actions")}</h2></div>
           <form action={applyReferralLifecycleAction.bind(null, id)} className="intake-form">
+            <input type="hidden" name="expectedVersion" value={String(referral.version ?? "")} />
             <label>
               {t("referral.actionLabel")}
               <select name="action" defaultValue={actions[0]}>
