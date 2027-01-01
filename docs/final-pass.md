@@ -60,3 +60,23 @@ is the largest remaining gap between the spec and the app.
   `ee756c0`; both now land on the sign-in page.
 - Two-volunteer lease banner: exercised with two accounts, banner names the
   holder and the remaining minutes.
+
+## What the matrix measures, and what it does not
+
+The 64-combination matrix (see `docs/matrix.md`) measures two things on every
+screen, width, language and theme: whether anything crosses the viewport
+horizontally, and whether any text sits below a 2.2:1 contrast against the
+surface behind it. Both are measured in the browser, so they are repeatable and
+they do not depend on somebody's eye.
+
+They are not a visual review. A contrast check finds text that disappears; it
+does not find a table that is cramped but readable, a chart whose bars match its
+grid, an icon that has lost its meaning in the other theme, or a screen that is
+simply ugly. Those need looking at, and looking at eight screens in one theme
+once is not the same as reviewing them.
+
+What has actually been looked at by eye: the dashboard, reports, patients and
+outreach screens in dark, and every screen in light during the work that built
+it. The agency, settings, support and missing-data screens were looked at in dark
+on 1 January and nothing was wrong with them beyond the agency table being
+cramped at that width.
